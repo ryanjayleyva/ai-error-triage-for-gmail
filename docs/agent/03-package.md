@@ -32,7 +32,7 @@ topics/
 integration.json
 ```
 
-Exclude: `docs/`, `dist/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `PLAN.md`,
+Exclude: `docs/`, `dist/`, `assets/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `PLAN.md`,
 `.claude/`, `.vscode/`, `tools/`, `.githooks/`, `.git`, `.gitignore`,
 `.gitkeep`, `.DS_Store`, `*.zip`.
 
@@ -84,7 +84,7 @@ would stay in the ZIP. Each command below deletes it before building.
 mkdir -p dist && rm -f dist/ai-error-triage-summary-for-gmail.zip
 zip -r -X dist/ai-error-triage-summary-for-gmail.zip . \
   -x "docs/*" "README.md" "AGENTS.md" "CLAUDE.md" ".claude/*" ".vscode/*" "tools/*" ".githooks/*" \
-     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip" "PLAN.md" "dist/*"
+     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip" "PLAN.md" "dist/*" "assets/*"
 ```
 
 Use `zip`, not Finder's "Compress". Finder adds a `__MACOSX` folder and an
@@ -117,7 +117,7 @@ Then run:
 ```bat
 if not exist dist mkdir dist
 if exist dist\ai-error-triage-summary-for-gmail.zip del /q dist\ai-error-triage-summary-for-gmail.zip
-7z a -tzip -r -xr!docs -xr!dist -xr!.git -xr!README.md -xr!AGENTS.md -xr!CLAUDE.md -xr!PLAN.md -xr!.claude -xr!.vscode -xr!tools -xr!.githooks -xr!.gitignore -xr!.DS_Store -xr!.gitkeep -xr!*.zip dist\ai-error-triage-summary-for-gmail.zip *
+7z a -tzip -r -xr!docs -xr!dist -xr!assets -xr!.git -xr!README.md -xr!AGENTS.md -xr!CLAUDE.md -xr!PLAN.md -xr!.claude -xr!.vscode -xr!tools -xr!.githooks -xr!.gitignore -xr!.DS_Store -xr!.gitkeep -xr!*.zip dist\ai-error-triage-summary-for-gmail.zip *
 ```
 
 ### Windows: PowerShell (fallback, no install)
@@ -132,7 +132,7 @@ carefully in section 4.
 New-Item -ItemType Directory -Force dist | Out-Null
 Remove-Item dist\ai-error-triage-summary-for-gmail.zip -ErrorAction SilentlyContinue
 
-$exclude = @("docs", "dist", "README.md", "AGENTS.md", "CLAUDE.md", "PLAN.md",
+$exclude = @("docs", "dist", "assets", "README.md", "AGENTS.md", "CLAUDE.md", "PLAN.md",
              ".claude", ".vscode", "tools", ".githooks", ".git", ".gitignore", ".DS_Store", ".gitkeep", "*.zip")
 
 Get-ChildItem -Force | Where-Object {
@@ -165,7 +165,7 @@ Confirm all of these before telling the user it is ready:
 - Every folder contains its files (`*.json`, `*.js`, etc.), not just the
   folder entry. Every resource file in the repo is in the ZIP.
 - No wrapping folder.
-- No excluded files, including no `dist/` entry.
+- No excluded files, including no `dist/` or `assets/` entry.
 - There is only one copy: `dist/ai-error-triage-summary-for-gmail.zip`.
 
 The ZIP is committed with the repo, so tell the user to commit it again after
