@@ -62,6 +62,12 @@
           }
         ],
         "lists": []
+      },
+      "hooks": {
+        "postResponseMap": {
+          "function": "capturePiiVerdict",
+          "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d2b"
+        }
       }
     },
     {
