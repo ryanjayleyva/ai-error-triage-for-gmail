@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks the commit if any description is too long.
+node tools/check-descriptions.js
