@@ -1,0 +1,7 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d25",
+  "name": "Error fingerprint grouping",
+  "description": "Pre-save page script that collapses a page of flow-step errors into problem groups. The fingerprint is the error code plus the message with record ids, quoted values and numbers masked, so hundreds of errors become a handful of groups. Sample text is sanitized of secrets and email addresses before it reaches the AI model or the Gmail digest.",
+  "sandbox": false,
+  "postResponseHookToProcessOnChildRecord": false
+}
