@@ -107,6 +107,55 @@ function base64url(input) {
   return result
 }
 
+/**
+ * Guardrail verdicts.
+ *
+ * A guardrail step's response mapping (extract "flagged") did not reach the
+ * record on a live run, so the verdict is also read straight from the step's
+ * own response here. Celigo documents the verdict as a top-level "flagged",
+ * but it has also been seen under "_json", so every known place is checked.
+ * Returns true or false, or undefined when no verdict was found, which keeps
+ * the group withheld (fail closed).
+ */
+function readFlag(response) {
+  const r = response || {}
+  const j = r._json || {}
+  for (const value of [r.flagged, j.flagged, j.flag]) {
+    if (value === true || value === false) return value
+    if (value === 'true') return true
+    if (value === 'false') return false
+  }
+  return undefined
+}
+
+// Applies one guardrail step's verdicts to its records, and logs only the
+// shape of each response (field names and verdict, never content).
+function applyVerdicts(options, field, label) {
+  const records = options.postResponseMapData || []
+  const responses = options.responseData || []
+  const shapes = []
+
+  records.forEach((record, index) => {
+    const response = responses[index]
+    const verdict = readFlag(response)
+    if (verdict !== undefined) record[field] = verdict
+    else if (record[field] !== true && record[field] !== false) delete record[field]
+    shapes.push({
+      keys: Object.keys(response || {}),
+      jsonKeys: Object.keys((response && response._json) || {}),
+      verdict: verdict === undefined ? 'none' : verdict
+    })
+  })
+
+  console.log(label + ' verdicts: ' + JSON.stringify(shapes))
+  return records
+}
+
+// postResponseMap on the PII guardrail step.
+function capturePiiVerdict(options) {
+  return applyVerdicts(options, 'piiFlagged', 'PII guardrail')
+}
+
 function lookbackLabel(value, interval) {
   const units = { 60000: 'minute', 3600000: 'hour', 86400000: 'day' }
   const unit = units[Number(interval)]
@@ -119,7 +168,8 @@ function buildDigest(options) {
   const settings = (options.settings && options.settings.integration) || {}
   const to = text(settings.recipient).trim()
   const subjectPrefix = text(settings.subjectPrefix || 'AI Error Triage Summary')
-  const groups = options.postResponseMapData || []
+  // This hook runs on the privacy guardrail step, so take its verdict first.
+  const groups = applyVerdicts(options, 'privacyFlagged', 'Privacy guardrail')
 
   // Header values must stay on one line, or they would start a new header.
   const headerSafe = (value) => text(value).replace(/[\r\n]+/g, ' ')
