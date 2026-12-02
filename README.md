@@ -6,6 +6,8 @@ and sends one digest email through Gmail.
 
 It is advisory only. It never retries, resolves or edits errors.
 
+![The three flows of the integration in integrator.io](assets/integration-flows-overview.webp)
+
 AI agents working in this repo: start with [AGENTS.md](AGENTS.md).
 
 ## How it works
@@ -48,6 +50,10 @@ At the end, the email notes any groups that were withheld by the
 privacy checks, left out by the Max groups limit, or counted from only
 the newest 1000 errors of a step.
 
+An example digest for one expired access token:
+
+![Example error triage digest email in Gmail](assets/gmail-digest-example.webp)
+
 ## Requirements
 
 - An integrator.io account
@@ -85,6 +91,9 @@ Do these before the first run.
    refuses to send until you change it. You do not need to edit any
    script; `scripts/gmail-error-triage-digest-builder.js` reads the
    address from this setting.
+
+   ![Integration settings with the Digest recipient field](assets/integration-settings-digest-recipient.webp)
+
 2. **Check the lookback.** The default is the last 24 hours. For a first
    test, raise it (for example to 30 days) so there are errors to find.
 3. **Check Max groups.** The default is 20. The AI agent runs once per
@@ -159,7 +168,7 @@ the zip in `dist/`:
 mkdir -p dist && rm -f dist/ai-error-triage-summary-for-gmail.zip
 zip -r -X dist/ai-error-triage-summary-for-gmail.zip . \
   -x "docs/*" "README.md" "AGENTS.md" "CLAUDE.md" ".claude/*" ".vscode/*" "tools/*" ".githooks/*" \
-     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip" "PLAN.md" "dist/*"
+     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip" "PLAN.md" "dist/*" "assets/*"
 ```
 
 Check the contents before uploading:
@@ -169,7 +178,7 @@ unzip -l dist/ai-error-triage-summary-for-gmail.zip
 ```
 
 `integration.json` and the resource folders must be at the top level,
-with no `docs/`, `tools/`, `dist/` or `.gitkeep` entries. Rebuild the
+with no `docs/`, `tools/`, `dist/`, `assets/` or `.gitkeep` entries. Rebuild the
 zip after any change to the resource files.
 
 Windows steps and the full checklist are in
@@ -185,6 +194,7 @@ imports/           file storage writes, AI agent, guardrails, Gmail send
 flows/             the three flows
 scripts/           hook scripts (.js) and their metadata (.json)
 dist/              the built zip, ready to upload (not part of the package)
+assets/            README screenshots (not part of the package)
 asynchelpers/ ediprofiles/ filedefinitions/ lookupcaches/ topics/
                    unused, kept from the starter template
 ```
