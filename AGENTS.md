@@ -7,8 +7,9 @@ Do not rename, remove, or reorganize the top-level folders.
 
 ## 1. Rules (always apply)
 
-- Do not run `git` commands. If the user asks about git, give them the
-  commands to run themselves.
+- You may run read-only git commands (`git status`, `git log`, `git diff`).
+  Do not run `git commit`. If a commit is needed, suggest a message and let
+  the user run it.
 - Do not invent `_id` values or other identifiers. Read them from the account.
 - Never handle credentials (tokens, passwords, `.celigo/config.json`) or
   switch profiles yourself. The safety rules are in
