@@ -128,8 +128,10 @@ function readFlag(response) {
   return undefined
 }
 
-// Applies one guardrail step's verdicts to its records, and logs only the
-// shape of each response (field names and verdict, never content).
+// Applies one guardrail step's verdicts to its records. It logs the shape of
+// each response (field names and verdict) and the guardrail's own reasoning,
+// which the guardrail is told to keep category-level and never to quote, cut
+// to 200 characters. The checked text itself is never logged.
 function applyVerdicts(options, field, label) {
   const records = options.postResponseMapData || []
   const responses = options.responseData || []
@@ -143,7 +145,11 @@ function applyVerdicts(options, field, label) {
     shapes.push({
       keys: Object.keys(response || {}),
       jsonKeys: Object.keys((response && response._json) || {}),
-      verdict: verdict === undefined ? 'none' : verdict
+      verdict: verdict === undefined ? 'none' : verdict,
+      reasoning: text(
+        (response && (response.reasoning || (response._json && response._json.reasoning))) || '',
+        200
+      )
     })
   })
 
