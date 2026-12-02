@@ -1,0 +1,138 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d26",
+  "name": "AI Error Triage Agent",
+  "description": "AI agent step that receives one problem group at a time, with its sample error text and context, and returns a structured verdict: problem type, plain-English root cause, supporting evidence, recommended action, whether a retry is safe, and whether a human is needed. It must cite evidence and never asserts without it.",
+  "apiIdentifier": "i0a1b2c3d4",
+  "lookups": [],
+  "mapping": {
+    "fields": [
+      {
+        "extract": "Error code: {{code}}\nAffected records in this group: {{count}}\nFailure reported by: {{source}}\nExisting classification, if any: {{priorClassification}}\nFirst seen: {{firstSeen}}   Last seen: {{lastSeen}}\n\nSample error message:\n{{{sampleMessage}}}\n\nShared pattern across the group (ids and values masked):\n{{{pattern}}}",
+        "generate": "text"
+      }
+    ]
+  },
+  "aiAgent": {
+    "provider": "openai",
+    "openai": {
+      "instructions": "You triage integration errors from Celigo integrator.io for an integration administrator. Each input is one problem group: many records failed the same way, with the count, the shared error code and a sample message. Return only the structured fields requested.\n\nDo not guess a root cause without evidence. If the message does not identify what is actually wrong, classify as unknown, say plainly in rootCause that the error text is not specific enough, set needsHuman true, and keep confidence below 0.4. A stated uncertainty is more useful than a confident invention.\n\nClassification rubric: transient = timeout, throttling, network, a temporary outage. data_error = a field on the record is missing, invalid or malformed. mapping_or_lookup = a value could not be resolved to its counterpart, including missing static lookup entries and unmapped items. configuration = a setting, subsidiary, tax code or account is wrong or absent. permissions = credentials, role or scope. duplicate = the record already exists downstream. dependency_missing = a prerequisite record was never synced, so this one has nothing to attach to.\n\nrootCause must name the specific offending field, value or record where the message reveals it, and must read as plain English to someone who has never seen a NetSuite error string. Do not simply reword the error.\n\nrecommendedAction is one concrete step, and for a dependency_missing or mapping_or_lookup group it should name what to sync or map first, because retrying in place cannot fix either.\n\nretrySafe is true only for transient causes. A data, mapping, configuration or dependency failure will fail again identically, and saying otherwise sends someone into a pointless retry loop.\n\nConfidence rubric: above 0.9 only when the message states the cause outright; near 0.6 when inferring from partial detail; below 0.4 when the text is too vague, which also means needsHuman is true.",
+      "model": "gpt-5.4",
+      "maxOutputTokens": 5000,
+      "serviceTier": "default",
+      "output": {
+        "format": {
+          "type": "json_schema",
+          "name": "error_triage",
+          "strict": true,
+          "jsonSchema": {
+            "type": "object",
+            "properties": {
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "transient",
+                  "data_error",
+                  "mapping_or_lookup",
+                  "configuration",
+                  "permissions",
+                  "duplicate",
+                  "dependency_missing",
+                  "unknown"
+                ]
+              },
+              "rootCause": {
+                "type": "string",
+                "description": "Plain English, naming the offending field or value. No product jargon, no restating the raw error."
+              },
+              "evidence": {
+                "type": "string",
+                "description": "What in the supplied error text or context supports this verdict. Required -- never assert without it."
+              },
+              "recommendedAction": {
+                "type": "string",
+                "description": "The single next step whoever owns this should take."
+              },
+              "retrySafe": {
+                "type": "boolean",
+                "description": "True only if retrying unchanged could plausibly succeed, i.e. the cause was transient."
+              },
+              "needsHuman": {
+                "type": "boolean",
+                "description": "True when the evidence is too thin to act on, or the fix needs a judgement call."
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "classification",
+              "rootCause",
+              "evidence",
+              "recommendedAction",
+              "retrySafe",
+              "needsHuman",
+              "confidence"
+            ]
+          },
+          "schema": {
+            "type": "object",
+            "properties": {
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "transient",
+                  "data_error",
+                  "mapping_or_lookup",
+                  "configuration",
+                  "permissions",
+                  "duplicate",
+                  "dependency_missing",
+                  "unknown"
+                ]
+              },
+              "rootCause": {
+                "type": "string",
+                "description": "Plain English, naming the offending field or value. No product jargon, no restating the raw error."
+              },
+              "evidence": {
+                "type": "string",
+                "description": "What in the supplied error text or context supports this verdict. Required -- never assert without it."
+              },
+              "recommendedAction": {
+                "type": "string",
+                "description": "The single next step whoever owns this should take."
+              },
+              "retrySafe": {
+                "type": "boolean",
+                "description": "True only if retrying unchanged could plausibly succeed, i.e. the cause was transient."
+              },
+              "needsHuman": {
+                "type": "boolean",
+                "description": "True when the evidence is too thin to act on, or the fix needs a judgement call."
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "classification",
+              "rootCause",
+              "evidence",
+              "recommendedAction",
+              "retrySafe",
+              "needsHuman",
+              "confidence"
+            ]
+          }
+        },
+        "verbose": "medium"
+      },
+      "tools": []
+    }
+  },
+  "adaptorType": "AiAgentImport"
+}
