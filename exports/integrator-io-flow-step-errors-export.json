@@ -1,0 +1,21 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d44",
+  "name": "integrator.io flow step recent errors",
+  "description": "Lookup that reads one flow step's open errors that occurred after the lookback cutoff. The time filter runs in integrator.io through occurredAt_gte, so older errors are never downloaded. The API returns at most the newest 1000 errors; a next page link marks the step as truncated.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d21",
+  "apiIdentifier": "e5e6f7a8b9",
+  "isLookup": true,
+  "oneToMany": false,
+  "asynchronous": true,
+  "http": {
+    "relativeURI": "/v1/flows/{{record.flowId}}/{{record.stepId}}/errors?occurredAt_gte={{record.cutoff}}",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "http",
+    "requestMediaType": "json",
+    "successMediaType": "json",
+    "errorMediaType": "json"
+  },
+  "adaptorType": "HTTPExport"
+}
