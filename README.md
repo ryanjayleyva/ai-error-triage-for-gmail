@@ -78,9 +78,11 @@ matching pre-built connector again (Celigo APIs, or Google Mail
 
 Do these before the first run.
 
-1. **Set the recipient.** Open the integration's **Settings** and set
-   **Digest recipient** to the address that should receive the digest.
-   It ships as `YOUR-EMAIL@gmail.com`. You do not need to edit any
+1. **Set the recipient.** It is not filled in for you. Open the
+   integration's own **Settings** tab (not a flow's settings) and, under
+   **Custom**, set **Digest recipient** to the address that should
+   receive the digest. It ships as `YOUR-EMAIL@gmail.com`, and the flow
+   refuses to send until you change it. You do not need to edit any
    script; `scripts/gmail-error-triage-digest-builder.js` reads the
    address from this setting.
 2. **Check the lookback.** The default is the last 24 hours. For a first
@@ -92,11 +94,6 @@ Do these before the first run.
 5. **Schedule it.** Add a schedule to **Build flow step inventory for
    error triage** only, for example once a day. Match the schedule to
    the lookback so errors are not missed or repeated.
-
-Optional:
-
-- To change the email subject, edit `subjectPrefix` in the postMap hook
-  configuration of the **Send error triage digest to Gmail** import.
 
 ## Settings
 
@@ -142,7 +139,8 @@ do not guarantee it.
 | --- | --- |
 | No email | The lookback may have no errors in it. Raise it, then run flow 1 again. Also check that the integrator.io token can read the integrations you expect. |
 | Flow 2 fails with a lookback error | Set Lookback value and Lookback interval in the integration settings. |
-| Gmail import fails with `missing_recipient` | Set Digest recipient in the integration settings. |
+| Privacy guardrail step fails with `missing_recipient` | Set Digest recipient in the integration settings to a real address. The `YOUR-EMAIL@gmail.com` placeholder is refused. |
+| Gmail step fails with "Recipient address required" | The email reached Gmail empty. Make sure you are on the current zip, where the email is built on the privacy guardrail step, then run flow 1 again. |
 | Groups are listed as withheld | A guardrail flagged them or did not finish. Review those errors in integrator.io. |
 | Cause or How to fix lines are empty | The AI agent step failed or returned nothing. Check the triage flow's run errors. |
 
