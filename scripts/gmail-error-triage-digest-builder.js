@@ -1,132 +1,210 @@
 /**
- * Build one Gmail digest email from every triaged problem group in the batch.
+ * Flow 3 - Build and send the Gmail digest.
  *
- * The Gmail Send endpoint wants the whole RFC 2822 message base64url-encoded
- * in a single "raw" field. Handlebars cannot encode a block that loops over
- * records, so the message is assembled and encoded here instead. The import
- * sends all groups in one batched request and its body reads only the first
- * record's "raw", so only that record carries it.
+ * Two functions, each wired to a different hook:
+ *   prepareDigestSection  postResponseMap on the AI agent step in the flow
+ *   postMap               postMap on the "Send error triage digest" import
  *
- * Recipient and subject prefix come from the hook configuration on the import.
+ * prepareDigestSection writes, for each problem group, the text that comes
+ * from the error and the AI agent (error code, verdict, cause, fix, evidence),
+ * and resets the guardrail flags. The two guardrail steps check exactly that
+ * text. The "Where" line (integration, flow and step names) is the account's
+ * own configuration, so it is kept apart and added after the checks; that way
+ * a name such as "Jane - Orders" is not mistaken for personal data.
+ * postMap puts every group that passed both checks into one email, lists the
+ * location of the ones that did not, and base64url-encodes the message into
+ * the "raw" field the Gmail Send endpoint expects.
+ *
+ * Only code builds the email. The AI agent supplies the verdict fields; it
+ * never writes the email itself.
  */
-function postMap(options) {
-  var config = options.configuration || {};
-  var to = config.to || "YOUR-EMAIL@gmail.com";
-  var subjectPrefix = config.subjectPrefix || "AI Error Triage Summary";
-  var groups = options.preMapData || [];
-  var out = options.postMapData || [];
-  var RULE = "------------------------------------------------------------";
 
-  function text(value, max) {
-    var s = value === undefined || value === null ? "" : String(value);
-    return max && s.length > max ? s.substring(0, max) + "..." : s;
+const RULE = '------------------------------------------------------------'
+
+function text(value, max) {
+  const s = value === undefined || value === null ? '' : String(value)
+  return max && s.length > max ? s.substring(0, max) + '...' : s
+}
+
+function prepareDigestSection(options) {
+  return (options.postResponseMapData || []).map((group) => {
+    const where = [group.integrationName, group.flowName, group.stepName]
+      .filter((part) => part)
+      .join(' > ')
+    const count = text(group.count) + (group.countIsPartial ? '+' : '')
+
+    group.digestWhere = 'Where: ' + (where || 'unknown step')
+    group.digestHeadline = count + ' errors'
+    group.digestSection = [
+      'Error code: ' + text(group.code, 100),
+      'Type: ' + text(group.aiClassification) +
+        '   Confidence: ' + text(group.aiConfidence),
+      'Retry as-is: ' + text(group.aiRetrySafe) +
+        '   Needs a human: ' + text(group.aiNeedsHuman),
+      'First seen: ' + text(group.firstSeen) +
+        '   Last seen: ' + text(group.lastSeen),
+      '',
+      'Cause: ' + text(group.aiRootCause, 1000),
+      '',
+      'How to fix: ' + text(group.aiAction, 800),
+      '',
+      'Evidence: ' + text(group.aiEvidence, 1000)
+    ].join('\r\n')
+
+    // Null until each guardrail answers, so a skipped check is never a pass.
+    group.piiFlagged = null
+    group.privacyFlagged = null
+    return group
+  })
+}
+
+// UTF-8 encode, then base64url, without relying on Buffer or btoa.
+function base64url(input) {
+  const bytes = []
+  for (let i = 0; i < input.length; i++) {
+    let code = input.charCodeAt(i)
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < input.length) {
+      const low = input.charCodeAt(i + 1)
+      if (low >= 0xdc00 && low <= 0xdfff) {
+        code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00)
+        i++
+      }
+    }
+    if (code < 0x80) {
+      bytes.push(code)
+    } else if (code < 0x800) {
+      bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f))
+    } else if (code < 0x10000) {
+      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f))
+    } else {
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 0x3f),
+        0x80 | ((code >> 6) & 0x3f),
+        0x80 | (code & 0x3f)
+      )
+    }
   }
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+  let result = ''
+  for (let j = 0; j < bytes.length; j += 3) {
+    const b1 = bytes[j]
+    const b2 = j + 1 < bytes.length ? bytes[j + 1] : 0
+    const b3 = j + 2 < bytes.length ? bytes[j + 2] : 0
+    const n = (b1 << 16) | (b2 << 8) | b3
+    result += chars.charAt((n >> 18) & 63) + chars.charAt((n >> 12) & 63)
+    if (j + 1 < bytes.length) result += chars.charAt((n >> 6) & 63)
+    if (j + 2 < bytes.length) result += chars.charAt(n & 63)
+  }
+  return result
+}
+
+function lookbackLabel(value, interval) {
+  const units = { 60000: 'minute', 3600000: 'hour', 86400000: 'day' }
+  const unit = units[Number(interval)]
+  const n = Number(value)
+  if (!unit || !(n > 0)) return 'the lookback window'
+  return 'the last ' + n + ' ' + unit + (n === 1 ? '' : 's')
+}
+
+function postMap(options) {
+  const settings = (options.settings && options.settings.integration) || {}
+  const config = options.configuration || {}
+  const to = text(settings.recipient || config.to).trim()
+  const subjectPrefix = text(config.subjectPrefix || 'AI Error Triage Summary')
+  const groups = options.preMapData || []
+  const out = options.postMapData || []
 
   // Header values must stay on one line, or they would start a new header.
-  function headerSafe(value) {
-    return text(value).replace(/[\r\n]+/g, " ");
+  const headerSafe = (value) => text(value).replace(/[\r\n]+/g, ' ')
+
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)) {
+    return out.map(() => ({
+      errors: [{
+        code: 'missing_recipient',
+        message: 'Set a valid Digest recipient in the integration settings.',
+        source: 'post_map_hook'
+      }]
+    }))
   }
 
-  // UTF-8 encode, then base64url, without relying on Buffer or btoa.
-  function base64url(input) {
-    var bytes = [];
-    for (var i = 0; i < input.length; i++) {
-      var code = input.charCodeAt(i);
-      if (code >= 0xd800 && code <= 0xdbff && i + 1 < input.length) {
-        var low = input.charCodeAt(i + 1);
-        if (low >= 0xdc00 && low <= 0xdfff) {
-          code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
-          i++;
-        }
-      }
-      if (code < 0x80) {
-        bytes.push(code);
-      } else if (code < 0x800) {
-        bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-      } else if (code < 0x10000) {
-        bytes.push(
-          0xe0 | (code >> 12),
-          0x80 | ((code >> 6) & 0x3f),
-          0x80 | (code & 0x3f)
-        );
-      } else {
-        bytes.push(
-          0xf0 | (code >> 18),
-          0x80 | ((code >> 12) & 0x3f),
-          0x80 | ((code >> 6) & 0x3f),
-          0x80 | (code & 0x3f)
-        );
-      }
-    }
-    var chars =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    var result = "";
-    for (var j = 0; j < bytes.length; j += 3) {
-      var b1 = bytes[j];
-      var b2 = j + 1 < bytes.length ? bytes[j + 1] : 0;
-      var b3 = j + 2 < bytes.length ? bytes[j + 2] : 0;
-      var n = (b1 << 16) | (b2 << 8) | b3;
-      result += chars.charAt((n >> 18) & 63) + chars.charAt((n >> 12) & 63);
-      if (j + 1 < bytes.length) result += chars.charAt((n >> 6) & 63);
-      if (j + 2 < bytes.length) result += chars.charAt(n & 63);
-    }
-    return result;
-  }
+  const first = groups[0] || {}
+  const window = lookbackLabel(first.lookbackvalue, first.lookbackinterval)
+  const passed = groups.filter(
+    (g) => g.piiFlagged === false && g.privacyFlagged === false && g.digestSection
+  )
+  const withheld = groups.length - passed.length
+  const notReached = Math.max(Number(first.groupsTriaged || 0) - groups.length, 0)
+  const truncated = Number(first.stepsTruncated || 0)
 
-  var first = groups[0] || {};
-  var errorsInPage = text(first.errorsInPage);
-  var groupsInPage = text(first.groupsInPage);
+  const lines = [
+    'AI Error Triage Summary',
+    '',
+    'Window: ' + window,
+    'Errors: ' + text(first.errorsInWindow) + (truncated ? '+' : '') +
+      ' across ' + text(first.stepsWithErrors) + ' steps in ' +
+      text(first.flowsWithErrors) + ' flows and ' +
+      text(first.integrationsWithErrors) + ' integrations',
+    'Problem groups: ' + text(first.groupsTotal) +
+      ' (shown below: ' + passed.length + ')',
+    '',
+    'Advisory only. Nothing was retried, resolved or edited.'
+  ]
 
-  var lines = [
-    "AI Error Triage Summary",
-    "",
-    "Errors in page: " + errorsInPage,
-    "Problem groups: " + groupsInPage +
-      " (triaged: " + text(first.groupsTriaged || groups.length) +
-      ", compression: " + text(first.compression) + "x)",
-    "",
-    "Advisory only. Nothing was retried, resolved or edited.",
-  ];
-
-  groups.forEach(function (g, index) {
+  passed.forEach((group, index) => {
     lines.push(
       RULE,
-      "Group " + (index + 1) + ": " + text(g.count) + " errors - " +
-        text(g.code, 100),
-      "Type: " + text(g.aiClassification) +
-        "   Confidence: " + text(g.aiConfidence),
-      "Retry as-is: " + text(g.aiRetrySafe) +
-        "   Needs a human: " + text(g.aiNeedsHuman),
-      "First seen: " + text(g.firstSeen) + "   Last seen: " + text(g.lastSeen),
-      "",
-      "Cause: " + text(g.aiRootCause, 1000),
-      "",
-      "Do this: " + text(g.aiAction, 800),
-      "",
-      "Evidence: " + text(g.aiEvidence, 1000)
-    );
-  });
-  lines.push(RULE);
+      'Group ' + (index + 1) + ': ' + text(group.digestHeadline),
+      text(group.digestWhere),
+      group.digestSection
+    )
+  })
+  lines.push(RULE)
 
-  var subject =
-    subjectPrefix + ": " + errorsInPage + " errors in " + groupsInPage +
-    " groups";
+  const notes = []
+  if (withheld > 0) {
+    notes.push(withheld + ' group(s) withheld because the privacy check flagged them or did not finish. Review them in integrator.io:')
+    groups
+      .filter((g) => !passed.includes(g))
+      .forEach((g) => notes.push('  - ' + text(g.digestHeadline) + ' at ' +
+        text(g.digestWhere).replace(/^Where: /, '')))
+  }
+  if (notReached > 0) {
+    notes.push(notReached + ' group(s) could not be triaged. See the flow run errors in integrator.io.')
+  }
+  if (Number(first.groupsOmitted) > 0) {
+    notes.push(text(first.groupsOmitted) + ' smaller group(s) not shown. Raise Max groups in the integration settings to see more.')
+  }
+  if (truncated > 0) {
+    notes.push(truncated + ' step(s) had more than 1000 recent errors; only the newest 1000 were read, so counts marked + are minimums.')
+  }
+  const part = Number(first.pageIndex) > 0 ? ' - part ' + (Number(first.pageIndex) + 1) : ''
+  if (part) {
+    notes.push('This run had too many errors for one email, so it was split. This is' + part.replace(' - ', ' ') + '; counts above cover this part only.')
+  }
+  if (notes.length) lines.push('', ...notes)
 
-  var message = [
-    "To: " + headerSafe(to),
-    "Subject: " + headerSafe(subject),
-    "MIME-Version: 1.0",
+  const subject =
+    subjectPrefix + part + ': ' + text(first.errorsInWindow) + (truncated ? '+' : '') +
+    ' errors in ' + text(first.groupsTotal) + ' groups (' + window + ')'
+
+  const message = [
+    'To: ' + headerSafe(to),
+    'Subject: ' + headerSafe(subject),
+    'MIME-Version: 1.0',
     'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: 8bit",
-    "",
-    lines.join("\r\n"),
-  ].join("\r\n");
+    'Content-Transfer-Encoding: 8bit',
+    '',
+    lines.join('\r\n')
+  ].join('\r\n')
 
-  var raw = base64url(message);
+  const raw = base64url(message)
 
-  return out.map(function (record, index) {
-    var data = record || {};
-    if (index === 0) data.raw = raw;
-    return { data: data };
-  });
+  // The import sends all groups in one batched request and its body reads
+  // only the first record's raw field, so only that record carries it.
+  return out.map((record, index) => {
+    const data = record || {}
+    if (index === 0) data.raw = raw
+    return { data }
+  })
 }
