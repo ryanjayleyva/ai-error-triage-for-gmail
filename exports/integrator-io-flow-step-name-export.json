@@ -1,0 +1,48 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d45",
+  "name": "integrator.io flow step name",
+  "description": "Lookup that reads the name of an export or import step so the digest can say where each problem is. An input filter runs it only for steps that returned recent errors, which keeps the number of API calls low.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d21",
+  "apiIdentifier": "e6f7a8b9c0",
+  "isLookup": true,
+  "oneToMany": false,
+  "asynchronous": true,
+  "inputFilter": {
+    "type": "expression",
+    "expression": {
+      "version": "1",
+      "rules": [
+        "notempty",
+        [
+          "string",
+          [
+            "extract",
+            "openErrors.0.errorId"
+          ]
+        ]
+      ]
+    },
+    "rules": [
+      "notempty",
+      [
+        "string",
+        [
+          "extract",
+          "openErrors.0.errorId"
+        ]
+      ]
+    ],
+    "version": "1"
+  },
+  "http": {
+    "relativeURI": "/v1/{{#compare record.stepType \"==\" \"export\"}}exports{{else}}imports{{/compare}}/{{record.stepId}}?include=_id,name",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "http",
+    "requestMediaType": "json",
+    "successMediaType": "json",
+    "errorMediaType": "json"
+  },
+  "adaptorType": "HTTPExport"
+}
