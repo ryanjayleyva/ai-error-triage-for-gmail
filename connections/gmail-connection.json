@@ -1,0 +1,32 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d22",
+  "type": "http",
+  "name": "Gmail Connection",
+  "description": "OAuth connection to the Gmail API through Celigo's pre-built Google Mail (Gmail) connector and its Celigo-managed OAuth app, so no Google Cloud client ID or secret is needed. It requests only the gmail.send scope: it can send mail as the authorizing account but cannot read, list or delete mail. The digest import uses it to send one triage summary email per run.",
+  "assistant": "googlemail",
+  "http": {
+    "formType": "assistant",
+    "_httpConnectorId": "6f1a2b3c4d5e6f7a8b9c0d30",
+    "_httpConnectorVersionId": "6f1a2b3c4d5e6f7a8b9c0d31",
+    "_iClientId": "6f1a2b3c4d5e6f7a8b9c0d32",
+    "mediaType": "json",
+    "baseURI": "https://www.googleapis.com/gmail/",
+    "concurrencyLevel": 1,
+    "targetConcurrencyLevel": 1,
+    "isRest": false,
+    "useNewAuthFailSchema": true,
+    "auth": {
+      "type": "oauth",
+      "token": {
+        "refreshMethod": "POST",
+        "refreshMediaType": "urlencoded"
+      },
+      "oauth": {
+        "scope": [
+          "https://www.googleapis.com/auth/gmail.send"
+        ]
+      }
+    }
+  },
+  "autoRecoverRateLimitErrors": true
+}
