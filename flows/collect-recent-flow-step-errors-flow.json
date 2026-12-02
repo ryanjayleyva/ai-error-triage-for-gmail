@@ -1,0 +1,61 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d51",
+  "name": "Collect recent errors for each flow step",
+  "description": "Reads the flow step inventory from Celigo file storage, fetches each step's open errors from inside the lookback window, trims each error to the fields grouping needs, looks up the names of steps that have errors, and saves them to file storage. When it finishes it starts the flow that triages the errors and sends the Gmail digest.",
+  "pageGenerators": [
+    {
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d43"
+    }
+  ],
+  "pageProcessors": [
+    {
+      "type": "export",
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d44",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "data[0].errors",
+            "generate": "openErrors"
+          },
+          {
+            "extract": "data[0].nextPageURL",
+            "generate": "moreErrorsURL"
+          }
+        ],
+        "lists": []
+      },
+      "hooks": {
+        "postResponseMap": {
+          "function": "trimErrors",
+          "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d4c"
+        }
+      }
+    },
+    {
+      "type": "export",
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d45",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "data[0].name",
+            "generate": "stepName"
+          }
+        ],
+        "lists": []
+      }
+    },
+    {
+      "type": "import",
+      "_importId": "6f1a2b3c4d5e6f7a8b9c0d48",
+      "responseMapping": {
+        "fields": [],
+        "lists": []
+      }
+    }
+  ],
+  "_runNextFlowIds": [
+    "6f1a2b3c4d5e6f7a8b9c0d52"
+  ],
+  "free": false,
+  "autoResolveMatchingTraceKeys": true
+}
