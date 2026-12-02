@@ -1,9 +1,9 @@
 /**
  * Flow 3 - Build and send the Gmail digest.
  *
- * Two functions, each wired to a different hook:
- *   prepareDigestSection  postResponseMap on the AI agent step in the flow
- *   postMap               postMap on the "Send error triage digest" import
+ * Two functions, both postResponseMap hooks on steps of the triage flow:
+ *   prepareDigestSection  on the AI agent step
+ *   buildDigest           on the privacy guardrail step, the last check
  *
  * prepareDigestSection writes, for each problem group, the text that comes
  * from the error and the AI agent (error code, verdict, cause, fix, evidence),
@@ -11,9 +11,14 @@
  * text. The "Where" line (integration, flow and step names) is the account's
  * own configuration, so it is kept apart and added after the checks; that way
  * a name such as "Jane - Orders" is not mistaken for personal data.
- * postMap puts every group that passed both checks into one email, lists the
- * location of the ones that did not, and base64url-encodes the message into
- * the "raw" field the Gmail Send endpoint expects.
+ * buildDigest puts every group that passed both checks into one email, lists
+ * the location of the ones that did not, and base64url-encodes the message
+ * into the "raw" field the Gmail Send endpoint expects.
+ *
+ * The email is built here, before the Gmail step, on purpose. The Gmail
+ * import's body template is filled from the record as it arrives at that
+ * step, so a value added later by an import hook (postMap) never reaches the
+ * request. A postResponseMap change does reach every later step.
  *
  * Only code builds the email. The AI agent supplies the verdict fields; it
  * never writes the email itself.
@@ -51,9 +56,12 @@ function prepareDigestSection(options) {
       'Evidence: ' + text(group.aiEvidence, 1000)
     ].join('\r\n')
 
-    // Null until each guardrail answers, so a skipped check is never a pass.
-    group.piiFlagged = null
-    group.privacyFlagged = null
+    // The guardrail flags are not pre-set here. Each guardrail step's response
+    // mapping writes piiFlagged / privacyFlagged as a new field; pre-setting
+    // them left them null on a live run. buildDigest only shows a group when
+    // both are exactly false, so a missing verdict still withholds it.
+    delete group.piiFlagged
+    delete group.privacyFlagged
     return group
   })
 }
@@ -107,25 +115,25 @@ function lookbackLabel(value, interval) {
   return 'the last ' + n + ' ' + unit + (n === 1 ? '' : 's')
 }
 
-function postMap(options) {
+function buildDigest(options) {
   const settings = (options.settings && options.settings.integration) || {}
-  const config = options.configuration || {}
-  const to = text(settings.recipient || config.to).trim()
-  const subjectPrefix = text(config.subjectPrefix || 'AI Error Triage Summary')
-  const groups = options.preMapData || []
-  const out = options.postMapData || []
+  const to = text(settings.recipient).trim()
+  const subjectPrefix = text(settings.subjectPrefix || 'AI Error Triage Summary')
+  const groups = options.postResponseMapData || []
 
   // Header values must stay on one line, or they would start a new header.
   const headerSafe = (value) => text(value).replace(/[\r\n]+/g, ' ')
 
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to)) {
-    return out.map(() => ({
-      errors: [{
-        code: 'missing_recipient',
-        message: 'Set a valid Digest recipient in the integration settings.',
-        source: 'post_map_hook'
-      }]
-    }))
+  // The shipped placeholder must never be used as a real address: it could
+  // belong to someone, and the digest describes this account's errors.
+  // Throwing fails this page with the message below instead of sending.
+  if (
+    !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to) ||
+    /^your-email@/i.test(to)
+  ) {
+    throw new Error(
+      'missing_recipient: Set Digest recipient in the integration settings to a real address.'
+    )
   }
 
   const first = groups[0] || {}
@@ -163,11 +171,17 @@ function postMap(options) {
 
   const notes = []
   if (withheld > 0) {
-    notes.push(withheld + ' group(s) withheld because the privacy check flagged them or did not finish. Review them in integrator.io:')
+    notes.push(withheld + ' group(s) withheld. Review them in integrator.io:')
     groups
       .filter((g) => !passed.includes(g))
-      .forEach((g) => notes.push('  - ' + text(g.digestHeadline) + ' at ' +
-        text(g.digestWhere).replace(/^Where: /, '')))
+      .forEach((g) => {
+        const flagged = g.piiFlagged === true || g.privacyFlagged === true
+        const reason = flagged
+          ? 'flagged by the privacy check'
+          : 'no privacy check verdict was returned'
+        notes.push('  - ' + text(g.digestHeadline) + ' at ' +
+          text(g.digestWhere).replace(/^Where: /, '') + ' (' + reason + ')')
+      })
   }
   if (notReached > 0) {
     notes.push(notReached + ' group(s) could not be triaged. See the flow run errors in integrator.io.')
@@ -200,11 +214,10 @@ function postMap(options) {
 
   const raw = base64url(message)
 
-  // The import sends all groups in one batched request and its body reads
-  // only the first record's raw field, so only that record carries it.
-  return out.map((record, index) => {
-    const data = record || {}
-    if (index === 0) data.raw = raw
-    return { data }
+  // The Gmail import sends all groups in one batched request and its body
+  // reads only the first record's raw field, so only that record carries it.
+  return groups.map((group, index) => {
+    if (index === 0) group.raw = raw
+    return group
   })
 }
