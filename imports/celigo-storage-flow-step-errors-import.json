@@ -1,0 +1,139 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d48",
+  "name": "Save recent errors per step to file storage",
+  "description": "Saves each flow step that has recent errors as errorsByStep.json in Celigo file storage, with its integration, flow and step names. Steps with no recent errors are skipped by the input filter.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d35",
+  "apiIdentifier": "i3d4e5f6a7",
+  "oneToMany": false,
+  "assistant": "integratorceligoapi",
+  "inputContext": "record",
+  "file": {
+    "fileName": "errorsByStep.json",
+    "skipAggregation": false,
+    "type": "json",
+    "directory": {
+      "pathMode": "relativePath"
+    },
+    "aggregation": {
+      "type": "all"
+    }
+  },
+  "http": {
+    "type": "file",
+    "relativeURI": [
+      "AI Error Triage Summary for Gmail"
+    ],
+    "method": [
+      "POST"
+    ],
+    "body": [],
+    "sendPostMappedData": true,
+    "isRest": false,
+    "formType": "assistant",
+    "response": {
+      "resourcePath": [
+        "items"
+      ]
+    }
+  },
+  "adaptorType": "HTTPImport",
+  "filter": {
+    "type": "expression",
+    "expression": {
+      "version": "1",
+      "rules": [
+        "notempty",
+        [
+          "string",
+          [
+            "extract",
+            "openErrors.0.errorId"
+          ]
+        ]
+      ]
+    },
+    "rules": [
+      "notempty",
+      [
+        "string",
+        [
+          "extract",
+          "openErrors.0.errorId"
+        ]
+      ]
+    ],
+    "version": "1"
+  },
+  "mappings": [
+    {
+      "extract": "$.integrationId",
+      "generate": "integrationId",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.integrationName",
+      "generate": "integrationName",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.flowId",
+      "generate": "flowId",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.flowName",
+      "generate": "flowName",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.stepId",
+      "generate": "stepId",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.stepType",
+      "generate": "stepType",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.stepName",
+      "generate": "stepName",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "extract": "$.moreErrorsURL",
+      "generate": "moreErrorsURL",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    },
+    {
+      "generate": "openErrors",
+      "dataType": "objectarray",
+      "status": "Active",
+      "buildArrayHelper": [
+        {
+          "extract": "$.openErrors[*]",
+          "conditional": {
+            "when": "extract_not_empty"
+          },
+          "sourceDataType": "objectarray"
+        }
+      ]
+    }
+  ]
+}
