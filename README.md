@@ -138,7 +138,7 @@ do not guarantee it.
   for those steps are shown with a `+`.
 - A run with very many errors can be split into more than one email,
   marked "part 2" and so on.
-- The AI models are `gpt-5.4` for triage and `gpt-5-mini` for the
+- The AI models are `gpt-5.4` for triage and `gpt-6.1-terra` for the
   privacy guardrail. Change them in the AI agent and privacy guardrail
   imports if needed.
 
