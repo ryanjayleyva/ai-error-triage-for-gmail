@@ -1,21 +1,13 @@
 {
   "_id": "6f1a2b3c4d5e6f7a8b9c0d26",
   "name": "AI Error Triage Agent",
-  "description": "AI agent step that receives one problem group at a time, with its sample error text and context, and returns a structured verdict: problem type, plain-English root cause, supporting evidence, recommended action, whether a retry is safe, and whether a human is needed. It must cite evidence and never asserts without it.",
+  "description": "AI agent step that receives one problem group at a time, with its integration, flow and step, sample error text and context. It only analyzes and recommends: it returns a structured verdict with problem type, plain-English root cause, supporting evidence, how to fix it, whether a retry is safe and whether a human is needed. It must cite evidence and never acts on errors.",
   "apiIdentifier": "i0a1b2c3d4",
   "lookups": [],
-  "mapping": {
-    "fields": [
-      {
-        "extract": "Error code: {{code}}\nAffected records in this group: {{count}}\nFailure reported by: {{source}}\nExisting classification, if any: {{priorClassification}}\nFirst seen: {{firstSeen}}   Last seen: {{lastSeen}}\n\nSample error message:\n{{{sampleMessage}}}\n\nShared pattern across the group (ids and values masked):\n{{{pattern}}}",
-        "generate": "text"
-      }
-    ]
-  },
   "aiAgent": {
     "provider": "openai",
     "openai": {
-      "instructions": "You triage integration errors from Celigo integrator.io for an integration administrator. Each input is one problem group: many records failed the same way, with the count, the shared error code and a sample message. Return only the structured fields requested.\n\nDo not guess a root cause without evidence. If the message does not identify what is actually wrong, classify as unknown, say plainly in rootCause that the error text is not specific enough, set needsHuman true, and keep confidence below 0.4. A stated uncertainty is more useful than a confident invention.\n\nClassification rubric: transient = timeout, throttling, network, a temporary outage. data_error = a field on the record is missing, invalid or malformed. mapping_or_lookup = a value could not be resolved to its counterpart, including missing static lookup entries and unmapped items. configuration = a setting, subsidiary, tax code or account is wrong or absent. permissions = credentials, role or scope. duplicate = the record already exists downstream. dependency_missing = a prerequisite record was never synced, so this one has nothing to attach to.\n\nrootCause must name the specific offending field, value or record where the message reveals it, and must read as plain English to someone who has never seen a NetSuite error string. Do not simply reword the error.\n\nrecommendedAction is one concrete step, and for a dependency_missing or mapping_or_lookup group it should name what to sync or map first, because retrying in place cannot fix either.\n\nretrySafe is true only for transient causes. A data, mapping, configuration or dependency failure will fail again identically, and saying otherwise sends someone into a pointless retry loop.\n\nConfidence rubric: above 0.9 only when the message states the cause outright; near 0.6 when inferring from partial detail; below 0.4 when the text is too vague, which also means needsHuman is true.",
+      "instructions": "You triage integration errors from Celigo integrator.io for an integration administrator. Each input is one problem group: many records failed the same way, with the count, the shared error code and a sample message. Return only the structured fields requested.\n\nDo not guess a root cause without evidence. If the message does not identify what is actually wrong, classify as unknown, say plainly in rootCause that the error text is not specific enough, set needsHuman true, and keep confidence below 0.4. A stated uncertainty is more useful than a confident invention.\n\nClassification rubric: transient = timeout, throttling, network, a temporary outage. data_error = a field on the record is missing, invalid or malformed. mapping_or_lookup = a value could not be resolved to its counterpart, including missing static lookup entries and unmapped items. configuration = a setting, subsidiary, tax code or account is wrong or absent. permissions = credentials, role or scope. duplicate = the record already exists downstream. dependency_missing = a prerequisite record was never synced, so this one has nothing to attach to.\n\nrootCause must name the specific offending field, value or record where the message reveals it, and must read as plain English to someone who has never seen the source or destination application's error strings (for example a NetSuite or Shopify error). Do not simply reword the error.\n\nrecommendedAction is the concrete fix: what to change, correct or map, and where in this flow or step, then what to do with the failed records once it is fixed (retry them, or resolve them if they are obsolete). For a dependency_missing or mapping_or_lookup group, name what to sync or map first, because retrying in place cannot fix either.\n\nretrySafe is true only for transient causes. A data, mapping, configuration or dependency failure will fail again identically, and saying otherwise sends someone into a pointless retry loop.\n\nConfidence rubric: above 0.9 only when the message states the cause outright; near 0.6 when inferring from partial detail; below 0.4 when the text is too vague, which also means needsHuman is true.\n\nYour only job is to analyze the error and recommend how to fix it. You never retry, resolve or change anything, and you do not write the email.\n\nPrivacy: never include customer names, email addresses, postal addresses, phone numbers, order, invoice, transaction or tracking numbers, record ids, secrets or URLs in any field, even when the error message contains them. Refer to them generically, for example \"the order in the sample\". Product SKUs and field names are fine.",
       "model": "gpt-5.4",
       "maxOutputTokens": 5000,
       "serviceTier": "default",
@@ -50,7 +42,7 @@
               },
               "recommendedAction": {
                 "type": "string",
-                "description": "The single next step whoever owns this should take."
+                "description": "The concrete fix: what to change or map and where in this flow or step, then what to do with the failed records after the fix."
               },
               "retrySafe": {
                 "type": "boolean",
@@ -102,7 +94,7 @@
               },
               "recommendedAction": {
                 "type": "string",
-                "description": "The single next step whoever owns this should take."
+                "description": "The concrete fix: what to change or map and where in this flow or step, then what to do with the failed records after the fix."
               },
               "retrySafe": {
                 "type": "boolean",
@@ -134,5 +126,15 @@
       "tools": []
     }
   },
-  "adaptorType": "AiAgentImport"
+  "adaptorType": "AiAgentImport",
+  "mappings": [
+    {
+      "extract": "Integration: {{record.integrationName}}\nFlow: {{record.flowName}}\nStep: {{record.stepName}} ({{record.stepType}})\nError code: {{record.code}}\nAffected records in this group: {{record.count}}\nFailure reported by: {{record.source}}\nExisting classification, if any: {{record.priorClassification}}\nFirst seen: {{record.firstSeen}}   Last seen: {{record.lastSeen}}\n\nSample error message:\n{{{record.sampleMessage}}}\n\nShared pattern across the group (ids and values masked):\n{{{record.pattern}}}",
+      "generate": "text",
+      "dataType": "string",
+      "status": "Active",
+      "sourceDataType": "string"
+    }
+  ],
+  "inputContext": "record"
 }
