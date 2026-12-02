@@ -3,6 +3,15 @@
 The ZIP must contain only the integration package: `integration.json` and the
 resource folders. Extra files can make the upload fail.
 
+For this project the ZIP is always:
+
+```text
+dist/ai-error-triage-summary-for-gmail.zip
+```
+
+It lives in the repo, in `dist/`, so it can be committed and downloaded. Do
+not write it anywhere else, so there is only ever one copy.
+
 ## 1. Contents
 
 Include only these folders and `integration.json`. Folders are flat (no
@@ -23,8 +32,9 @@ topics/
 integration.json
 ```
 
-Exclude: `docs/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/`,
-`.vscode/`, `tools/`, `.githooks/`, `.git`, `.gitignore`, `.gitkeep`, `.DS_Store`, `*.zip`.
+Exclude: `docs/`, `dist/`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `PLAN.md`,
+`.claude/`, `.vscode/`, `tools/`, `.githooks/`, `.git`, `.gitignore`,
+`.gitkeep`, `.DS_Store`, `*.zip`.
 
 ## 2. Check before zipping
 
@@ -57,20 +67,24 @@ It prints the files it checked. If no resource files exist yet, only
 
 ## 3. Create the ZIP
 
-Run from the repo root. Change `my-integration` to the integration name.
-Write the ZIP to the parent folder, outside the repo. Detect the OS and
-follow the matching steps: `uname` works on macOS and Linux; on Windows it is
-"not recognized" and `ver` works instead.
+Run from the repo root. Detect the OS and follow the matching steps: `uname`
+works on macOS and Linux; on Windows it is "not recognized" and `ver` works
+instead.
 
 - WSL: treat as Linux.
 - Git Bash: it has no `zip`. Use the Windows steps.
 
+**Always delete the old ZIP first.** `zip` and `7z` add to an existing
+archive instead of replacing it, so a file that was deleted from the repo
+would stay in the ZIP. Each command below deletes it before building.
+
 ### macOS / Linux
 
 ```bash
-zip -r -X ../my-integration.zip . \
+mkdir -p dist && rm -f dist/ai-error-triage-summary-for-gmail.zip
+zip -r -X dist/ai-error-triage-summary-for-gmail.zip . \
   -x "docs/*" "README.md" "AGENTS.md" "CLAUDE.md" ".claude/*" ".vscode/*" "tools/*" ".githooks/*" \
-     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip"
+     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip" "PLAN.md" "dist/*"
 ```
 
 Use `zip`, not Finder's "Compress". Finder adds a `__MACOSX` folder and an
@@ -101,7 +115,9 @@ If "not recognized", do not install anything yourself. Ask the user to:
 Then run:
 
 ```bat
-7z a -tzip -r -xr!docs -xr!.git -xr!README.md -xr!AGENTS.md -xr!CLAUDE.md -xr!.claude -xr!.vscode -xr!tools -xr!.githooks -xr!.gitignore -xr!.DS_Store -xr!.gitkeep -xr!*.zip ..\my-integration.zip *
+if not exist dist mkdir dist
+if exist dist\ai-error-triage-summary-for-gmail.zip del /q dist\ai-error-triage-summary-for-gmail.zip
+7z a -tzip -r -xr!docs -xr!dist -xr!.git -xr!README.md -xr!AGENTS.md -xr!CLAUDE.md -xr!PLAN.md -xr!.claude -xr!.vscode -xr!tools -xr!.githooks -xr!.gitignore -xr!.DS_Store -xr!.gitkeep -xr!*.zip dist\ai-error-triage-summary-for-gmail.zip *
 ```
 
 ### Windows: PowerShell (fallback, no install)
@@ -113,13 +129,16 @@ PowerShell 5.1 can write backslash paths into the ZIP. Check the result
 carefully in section 4.
 
 ```powershell
-$exclude = @("docs", "README.md", "AGENTS.md", "CLAUDE.md", ".claude",
-             ".vscode", "tools", ".githooks", ".git", ".gitignore", ".DS_Store", ".gitkeep", "*.zip")
+New-Item -ItemType Directory -Force dist | Out-Null
+Remove-Item dist\ai-error-triage-summary-for-gmail.zip -ErrorAction SilentlyContinue
+
+$exclude = @("docs", "dist", "README.md", "AGENTS.md", "CLAUDE.md", "PLAN.md",
+             ".claude", ".vscode", "tools", ".githooks", ".git", ".gitignore", ".DS_Store", ".gitkeep", "*.zip")
 
 Get-ChildItem -Force | Where-Object {
     $name = $_.Name
     -not ($exclude | Where-Object { $name -like $_ })
-} | Compress-Archive -DestinationPath "..\my-integration.zip" -Force
+} | Compress-Archive -DestinationPath "dist\ai-error-triage-summary-for-gmail.zip" -Force
 ```
 
 Do not use File Explorer's "Compress to ZIP file". It adds a wrapping
@@ -130,30 +149,37 @@ folder.
 macOS / Linux:
 
 ```bash
-unzip -l ../my-integration.zip
+unzip -l dist/ai-error-triage-summary-for-gmail.zip
 ```
 
 Windows (7-Zip, or `tar` if 7-Zip is not installed):
 
 ```bat
-7z l ..\my-integration.zip
-tar -tf ..\my-integration.zip
+7z l dist\ai-error-triage-summary-for-gmail.zip
+tar -tf dist\ai-error-triage-summary-for-gmail.zip
 ```
 
 Confirm all of these before telling the user it is ready:
 
 - `integration.json` and the resource folders are at the top level.
 - Every folder contains its files (`*.json`, `*.js`, etc.), not just the
-  folder entry.
+  folder entry. Every resource file in the repo is in the ZIP.
 - No wrapping folder.
-- No excluded files.
+- No excluded files, including no `dist/` entry.
+- There is only one copy: `dist/ai-error-triage-summary-for-gmail.zip`.
+
+The ZIP is committed with the repo, so tell the user to commit it again after
+rebuilding, or the published copy goes out of date.
 
 ## 5. Upload
 
 Ask the user to:
 
 1. Log in to integrator.io.
-2. Click Upload and select the ZIP.
+2. Click Upload and select `dist/ai-error-triage-summary-for-gmail.zip`.
+
+Then point them to the "After uploading" section of the
+[README](../../README.md) for the connections and settings to set up.
 
 ## 6. Troubleshooting
 
