@@ -1,5 +1,46 @@
 {
   "_id": "6f1a2b3c4d5e6f7a8b9c0d1e",
   "name": "AI Error Triage Summary for Gmail",
-  "description": "Reads a flow step's open errors from integrator.io and collapses them into problem groups by fingerprint. An AI agent returns one verdict per group: type, root cause, evidence, recommended action and whether a retry is safe. All verdicts from a run are sent together as one digest email through Gmail. Advisory only: it never retries, resolves or edits errors."
+  "description": "Reads a flow step's open errors from integrator.io and collapses them into problem groups by fingerprint. An AI agent returns one verdict per group: type, root cause, evidence, recommended action and whether a retry is safe. All verdicts from a run are sent together as one digest email through Gmail. Advisory only: it never retries, resolves or edits errors.",
+  "install": [],
+  "_registeredLookupCacheIds": [],
+  "_registeredTopicIds": [],
+  "_registeredKnowledgeBaseIds": [],
+  "installSteps": [
+    {
+      "name": "Celigo integrator.io",
+      "completed": true,
+      "type": "connection",
+      "sourceConnection": {
+        "type": "http",
+        "name": "Celigo integrator.io",
+        "http": {
+          "formType": "http"
+        }
+      }
+    },
+    {
+      "name": "Gmail Connection",
+      "completed": true,
+      "type": "connection",
+      "sourceConnection": {
+        "type": "http",
+        "name": "Gmail Connection",
+        "http": {
+          "formType": "assistant",
+          "_httpConnectorId": "6f1a2b3c4d5e6f7a8b9c0d30",
+          "_httpConnectorVersionId": "6f1a2b3c4d5e6f7a8b9c0d31"
+        }
+      }
+    },
+    {
+      "name": "Copy resources now from template zip",
+      "completed": true,
+      "type": "template_zip"
+    }
+  ],
+  "uninstallSteps": [],
+  "changeEditionSteps": [],
+  "flowGroupings": [],
+  "apiGroupings": []
 }
