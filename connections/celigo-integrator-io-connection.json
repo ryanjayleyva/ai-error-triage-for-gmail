@@ -1,0 +1,21 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d21",
+  "type": "http",
+  "name": "Celigo integrator.io",
+  "description": "HTTP connection to the Celigo integrator.io REST API at api.integrator.io, authenticated with a bearer token in the Authorization header. The export uses it to read open errors for a flow step. Use a token with read access to the target integration only, and keep the token out of source control and chat.",
+  "http": {
+    "formType": "http",
+    "mediaType": "json",
+    "baseURI": "https://api.integrator.io",
+    "concurrencyLevel": 25,
+    "targetConcurrencyLevel": 25,
+    "auth": {
+      "type": "token",
+      "token": {
+        "location": "header",
+        "headerName": "Authorization",
+        "scheme": "Bearer"
+      }
+    }
+  }
+}
