@@ -1,12 +1,26 @@
 {
   "_id": "6f1a2b3c4d5e6f7a8b9c0d1e",
   "name": "AI Error Triage Summary for Gmail",
-  "description": "Reads a flow step's open errors from integrator.io and collapses them into problem groups by fingerprint. An AI agent returns one verdict per group: type, root cause, evidence, recommended action and whether a retry is safe. All verdicts from a run are sent together as one digest email through Gmail. Advisory only: it never retries, resolves or edits errors.",
+  "description": "Scans every flow the integrator.io token can read for errors from the lookback window and groups them by fingerprint. An AI agent only analyzes each group and recommends how to fix it. PII and privacy guardrails check the text, and one Gmail digest lists every problem with its integration, flow and step. Advisory only: it never retries, resolves or edits errors.",
   "install": [],
   "_registeredLookupCacheIds": [],
   "_registeredTopicIds": [],
   "_registeredKnowledgeBaseIds": [],
   "installSteps": [
+    {
+      "name": "Celigo API Connection",
+      "completed": true,
+      "type": "connection",
+      "sourceConnection": {
+        "type": "http",
+        "name": "Celigo API Connection",
+        "http": {
+          "formType": "assistant",
+          "_httpConnectorId": "6f1a2b3c4d5e6f7a8b9c0d36",
+          "_httpConnectorVersionId": "6f1a2b3c4d5e6f7a8b9c0d37"
+        }
+      }
+    },
     {
       "name": "Celigo integrator.io",
       "completed": true,
@@ -42,5 +56,82 @@
   "uninstallSteps": [],
   "changeEditionSteps": [],
   "flowGroupings": [],
-  "apiGroupings": []
+  "apiGroupings": [],
+  "settings": {
+    "lookbackvalue": 24,
+    "lookbackinterval": "3600000",
+    "maxGroups": 20,
+    "recipient": "YOUR-EMAIL@gmail.com"
+  },
+  "settingsForm": {
+    "form": {
+      "fieldMap": {
+        "lookbackvalue": {
+          "id": "lookbackvalue",
+          "name": "lookbackvalue",
+          "type": "text",
+          "inputType": "number",
+          "label": "Lookback value",
+          "required": true,
+          "helpText": "Only errors that occurred within this many intervals are triaged."
+        },
+        "lookbackinterval": {
+          "id": "lookbackinterval",
+          "name": "lookbackinterval",
+          "type": "select",
+          "label": "Lookback interval",
+          "required": true,
+          "helpText": "Unit for the lookback value.",
+          "options": [
+            {
+              "items": [
+                {
+                  "label": "Minutes",
+                  "value": "60000"
+                },
+                {
+                  "label": "Hours",
+                  "value": "3600000"
+                },
+                {
+                  "label": "Days",
+                  "value": "86400000"
+                }
+              ]
+            }
+          ]
+        },
+        "maxGroups": {
+          "id": "maxGroups",
+          "name": "maxGroups",
+          "type": "text",
+          "inputType": "number",
+          "label": "Max groups",
+          "required": true,
+          "helpText": "Largest problem groups to triage and email per run, from 1 to 25. The AI agent runs once per group."
+        },
+        "recipient": {
+          "id": "recipient",
+          "name": "recipient",
+          "type": "text",
+          "label": "Digest recipient",
+          "required": true,
+          "helpText": "Email address that receives the error triage digest."
+        }
+      },
+      "layout": {
+        "type": "column",
+        "containers": [
+          {
+            "fields": [
+              "lookbackvalue",
+              "lookbackinterval",
+              "maxGroups",
+              "recipient"
+            ]
+          }
+        ]
+      }
+    }
+  }
 }
