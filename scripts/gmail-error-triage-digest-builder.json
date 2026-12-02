@@ -1,7 +1,7 @@
 {
   "_id": "6f1a2b3c4d5e6f7a8b9c0d2b",
   "name": "Gmail error triage digest builder",
-  "description": "Flow 3 script with two functions. prepareDigestSection writes each group's error code and AI verdict text for the guardrails to check and resets their flags. postMap builds one digest from the groups that passed, adds each group's integration, flow and step, lists withheld and omitted groups, and base64url-encodes it for Gmail.",
+  "description": "Flow 3 script with two postResponseMap functions. prepareDigestSection writes each group's error code and AI verdict text for the guardrails to check. buildDigest, after the privacy check, builds one digest from the groups both guardrails passed, lists withheld groups and why, refuses the placeholder recipient, and base64url-encodes it for Gmail.",
   "sandbox": false,
   "postResponseHookToProcessOnChildRecord": false
 }
