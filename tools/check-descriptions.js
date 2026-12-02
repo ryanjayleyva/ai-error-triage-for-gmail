@@ -1,11 +1,12 @@
 // Checks that every "description" in the integration package is short enough.
-// Over 500 characters breaks the ZIP upload, so we keep it to 300.
+// Over 500 characters breaks the ZIP upload. This project allows up to 499
+// (see PLAN.md, "Additional important rules for this project only").
 // Run from the repo root: node tools/check-descriptions.js
 
 const fs = require("fs");
 const path = require("path");
 
-const MAX_DESCRIPTION_LENGTH = 300;
+const MAX_DESCRIPTION_LENGTH = 499;
 const RESOURCE_FOLDERS = [
   "asynchelpers",
   "connections",
