@@ -1,0 +1,91 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d52",
+  "name": "Triage errors and send Gmail digest",
+  "description": "Reads the recent errors per step from Celigo file storage and groups them by fingerprint. The AI agent only analyzes each group and recommends how to fix it. PII and privacy guardrails check each group's email text, and one Gmail digest lists the groups that passed. Advisory only: it never retries, resolves or edits errors.",
+  "pageGenerators": [
+    {
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d46"
+    }
+  ],
+  "pageProcessors": [
+    {
+      "type": "import",
+      "_importId": "6f1a2b3c4d5e6f7a8b9c0d26",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "_json.classification",
+            "generate": "aiClassification"
+          },
+          {
+            "extract": "_json.rootCause",
+            "generate": "aiRootCause"
+          },
+          {
+            "extract": "_json.evidence",
+            "generate": "aiEvidence"
+          },
+          {
+            "extract": "_json.recommendedAction",
+            "generate": "aiAction"
+          },
+          {
+            "extract": "_json.retrySafe",
+            "generate": "aiRetrySafe"
+          },
+          {
+            "extract": "_json.needsHuman",
+            "generate": "aiNeedsHuman"
+          },
+          {
+            "extract": "_json.confidence",
+            "generate": "aiConfidence"
+          }
+        ],
+        "lists": []
+      },
+      "hooks": {
+        "postResponseMap": {
+          "function": "prepareDigestSection",
+          "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d2b"
+        }
+      }
+    },
+    {
+      "type": "import",
+      "_importId": "6f1a2b3c4d5e6f7a8b9c0d49",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "flagged",
+            "generate": "piiFlagged"
+          }
+        ],
+        "lists": []
+      }
+    },
+    {
+      "type": "import",
+      "_importId": "6f1a2b3c4d5e6f7a8b9c0d4a",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "flagged",
+            "generate": "privacyFlagged"
+          }
+        ],
+        "lists": []
+      }
+    },
+    {
+      "type": "import",
+      "_importId": "6f1a2b3c4d5e6f7a8b9c0d27",
+      "responseMapping": {
+        "fields": [],
+        "lists": []
+      }
+    }
+  ],
+  "free": false,
+  "autoResolveMatchingTraceKeys": true
+}
