@@ -41,7 +41,7 @@ A claim with no source is always Low.
 ## 3. Example
 
 ```text
-Answer: An AI agent step is stored as an import, so it goes in imports/.
+Answer: An AI agent step is stored as an import, so it goes in <project>/imports/.
 Confidence: Medium
 Source: `celigo ai-agents --help` calls them "LLM-powered import steps".
 It does not say where the ZIP stores them. That part is inferred.

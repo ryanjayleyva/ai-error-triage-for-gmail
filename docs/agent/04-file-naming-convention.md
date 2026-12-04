@@ -3,6 +3,11 @@
 Applies to every resource file the agent creates or renames, and to the
 `name` and `description` fields inside them.
 
+Resource files live inside a project folder, `gmail/` or `outlook/`. The
+folder paths below (`connections/`, `flows/`, and so on) are relative to that
+project folder. Project folders are named only `gmail/` and `outlook/`: the
+repo name already says what the integration is.
+
 ## 1. File names
 
 - All lowercase, words separated by dashes, `.json` extension.
@@ -33,15 +38,15 @@ More examples: `Acme Shopify Orders Export`, `Acme NetSuite Sales Order Import`.
 
 ## 3. The `description` field
 
-**Hard rule: keep every `description` at 300 characters or fewer.** Over 500
-characters breaks the upload of the ZIP.
+**Hard rule: keep every `description` at 499 characters or fewer.** Over 500
+characters breaks the upload of the ZIP, and this project stays one under it.
 
 - Descriptive: say what the resource does and where data goes, in plain words.
 - This applies even if the user only asks for "a short description". Count
-  the characters before writing it. If it is over 300, shorten it.
-- If text the user provides is over 300 characters, shorten it and tell them
+  the characters before writing it. If it is over 499, shorten it.
+- If text the user provides is over 499 characters, shorten it and tell them
   what you changed.
 - Applies to `description` in every resource, including `integration.json`.
 - After writing or editing any `description`, run
-  `node tools/check-descriptions.js` from the repo root. Fix every file it
-  lists.
+  `node tools/check-descriptions.js <project>` from the repo root, naming the
+  project you changed (`gmail` or `outlook`). Fix every file it lists.
