@@ -1,7 +1,9 @@
 // Checks that every "description" in the integration package is short enough.
 // Over 500 characters breaks the ZIP upload. This project allows up to 499
 // (see PLAN.md, "Additional important rules for this project only").
-// Run from the repo root: node tools/check-descriptions.js
+// Run from the repo root:
+//   node tools/check-descriptions.js            checks every project (gmail, outlook)
+//   node tools/check-descriptions.js gmail      checks one project
 
 const fs = require("fs");
 const path = require("path");
@@ -20,15 +22,18 @@ const RESOURCE_FOLDERS = [
   "topics",
 ];
 
-function findJsonFiles() {
-  const jsonFiles = ["integration.json"];
+const PROJECTS = ["gmail", "outlook"];
+
+function findJsonFiles(project) {
+  const jsonFiles = [path.join(project, "integration.json")];
 
   for (const folder of RESOURCE_FOLDERS) {
-    if (!fs.existsSync(folder)) continue;
+    const folderPath = path.join(project, folder);
+    if (!fs.existsSync(folderPath)) continue;
 
-    for (const fileName of fs.readdirSync(folder)) {
+    for (const fileName of fs.readdirSync(folderPath)) {
       if (fileName.endsWith(".json")) {
-        jsonFiles.push(path.join(folder, fileName));
+        jsonFiles.push(path.join(folderPath, fileName));
       }
     }
   }
@@ -36,7 +41,18 @@ function findJsonFiles() {
   return jsonFiles;
 }
 
-const jsonFiles = findJsonFiles();
+// Named projects are always checked. With no argument, a project that has no
+// integration.json yet (an empty scaffold) is skipped.
+const requested = process.argv.slice(2);
+const projects = requested.length
+  ? requested
+  : PROJECTS.filter((project) => {
+    const hasPackage = fs.existsSync(path.join(project, "integration.json"));
+    if (!hasPackage) console.log(`Skipping ${project}/ (no integration.json yet)`);
+    return hasPackage;
+  });
+
+const jsonFiles = projects.flatMap(findJsonFiles);
 
 console.log(`Checking ${jsonFiles.length} file(s):`);
 for (const filePath of jsonFiles) {
