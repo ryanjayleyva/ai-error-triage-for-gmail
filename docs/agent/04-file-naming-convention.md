@@ -39,7 +39,8 @@ More examples: `Acme Shopify Orders Export`, `Acme NetSuite Sales Order Import`.
 ## 3. The `description` field
 
 **Hard rule: keep every `description` at 499 characters or fewer.** Over 500
-characters breaks the upload of the ZIP, and this project stays one under it.
+characters leaves the user stuck in the installation wizard, and this project
+stays one under it.
 
 - Descriptive: say what the resource does and where data goes, in plain words.
 - This applies even if the user only asks for "a short description". Count

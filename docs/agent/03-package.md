@@ -58,8 +58,8 @@ they are never inside the ZIP as long as you zip from inside `<project>/`.
 you ran it earlier in the session, because files may have changed since. Do
 not create the ZIP until it passes.
 
-It makes sure no `description` is over the limit (over 499 characters breaks
-the upload), that every `.json` file is valid, and that `integration.json`
+It makes sure no `description` is over the limit (over 500 characters leaves
+the user stuck in the installation wizard), that every `.json` file is valid, and that `integration.json`
 exists.
 
 **Run this one from the repo root, and always pass the project name.** The

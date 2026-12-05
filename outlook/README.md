@@ -202,8 +202,8 @@ asynchelpers/ ediprofiles/ filedefinitions/ lookupcaches/ topics/
 ## Pre-commit check
 
 A pre-commit hook blocks a commit when any `description` is over 499
-characters, because longer descriptions can break the upload. Enable
-it once per clone (requires Node.js):
+characters, because longer descriptions leave the user stuck in the
+installation wizard. Enable it once per clone (requires Node.js):
 
 ```bash
 git config core.hooksPath .githooks
