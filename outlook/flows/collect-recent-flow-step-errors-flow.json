@@ -1,7 +1,7 @@
 {
   "_id": "6f1a2b3c4d5e6f7a8b9c0d51",
   "name": "Collect recent errors for each flow step",
-  "description": "Reads the flow step inventory from Celigo file storage, fetches each step's open errors from inside the lookback window, trims each error to the fields grouping needs, looks up the names of steps that have errors, and saves them to file storage. When it finishes it starts the flow that triages the errors and sends the Gmail digest.",
+  "description": "Reads the flow step inventory from Celigo file storage, fetches each step's open errors from inside the lookback window, trims each error to the fields grouping needs, looks up the names of steps that have errors, and saves them to file storage. When it finishes it starts the flow that triages the errors and sends the Outlook digest.",
   "pageGenerators": [
     {
       "_exportId": "6f1a2b3c4d5e6f7a8b9c0d43"
@@ -54,7 +54,7 @@
     }
   ],
   "_runNextFlowIds": [
-    "6f1a2b3c4d5e6f7a8b9c0d52"
+    "7a1b2c3d4e5f6a7b8c9d0e52"
   ],
   "free": false,
   "autoResolveMatchingTraceKeys": true

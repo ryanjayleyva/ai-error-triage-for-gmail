@@ -21,7 +21,7 @@
   "http": {
     "type": "file",
     "relativeURI": [
-      "AI Error Triage Summary for Gmail"
+      "AI Error Triage Summary for Outlook"
     ],
     "method": [
       "POST"

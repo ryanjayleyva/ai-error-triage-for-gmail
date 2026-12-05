@@ -1,8 +1,8 @@
 {
-  "_id": "6f1a2b3c4d5e6f7a8b9c0d27",
-  "name": "Send error triage digest to Gmail",
+  "_id": "7a1b2c3d4e5f6a7b8c9d0e27",
+  "name": "Send error triage digest to Outlook",
   "description": "Sends one digest email per run through the Gmail connector's Send endpoint, with every problem group batched into a single request. The email is already built and base64url-encoded in the raw field by the triage flow's digest builder script, which reads the recipient from the Digest recipient integration setting.",
-  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d22",
+  "_connectionId": "7a1b2c3d4e5f6a7b8c9d0e22",
   "apiIdentifier": "i1b2c3d4e5",
   "http": {
     "relativeURI": [
@@ -19,10 +19,10 @@
     "successMediaType": "json",
     "errorMediaType": "json",
     "sendPostMappedData": true,
-    "_httpConnectorVersionId": "6f1a2b3c4d5e6f7a8b9c0d31",
-    "_httpConnectorResourceId": "6f1a2b3c4d5e6f7a8b9c0d33",
+    "_httpConnectorVersionId": "7a1b2c3d4e5f6a7b8c9d0e31",
+    "_httpConnectorResourceId": "7a1b2c3d4e5f6a7b8c9d0e33",
     "_httpConnectorEndpointIds": [
-      "6f1a2b3c4d5e6f7a8b9c0d34"
+      "7a1b2c3d4e5f6a7b8c9d0e34"
     ],
     "isRest": false,
     "formType": "assistant"
