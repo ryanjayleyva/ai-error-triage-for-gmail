@@ -1,18 +1,18 @@
 {
   "_id": "7a1b2c3d4e5f6a7b8c9d0e27",
   "name": "Send error triage digest to Outlook",
-  "description": "Sends one digest email per run through the Gmail connector's Send endpoint, with every problem group batched into a single request. The email is already built and base64url-encoded in the raw field by the triage flow's digest builder script, which reads the recipient from the Digest recipient integration setting.",
+  "description": "Sends one digest email per run through Microsoft Graph's sendMail endpoint, with every problem group batched into a single request. The request body is already built as JSON in the payload field by the triage flow's digest builder script, which reads the recipient from the Digest recipient integration setting. Graph answers 202 with an empty body.",
   "_connectionId": "7a1b2c3d4e5f6a7b8c9d0e22",
   "apiIdentifier": "i1b2c3d4e5",
   "http": {
     "relativeURI": [
-      "/v1/users/me/messages/send"
+      "/me/sendMail"
     ],
     "method": [
       "POST"
     ],
     "body": [
-      "{\"raw\": \"{{{batch_of_records.0.record.raw}}}\"}"
+      "{{{batch_of_records.0.record.payload}}}"
     ],
     "batchSize": 25,
     "requestMediaType": "json",
