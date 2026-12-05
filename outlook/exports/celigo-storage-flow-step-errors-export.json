@@ -8,7 +8,7 @@
   "assistant": "integratorceligoapi",
   "http": {
     "type": "file",
-    "relativeURI": "AI Error Triage Summary for Gmail",
+    "relativeURI": "AI Error Triage Summary for Outlook",
     "method": "GET",
     "isRest": false,
     "sendAuthForFileDownloads": false,

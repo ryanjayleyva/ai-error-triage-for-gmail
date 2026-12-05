@@ -1,7 +1,7 @@
 {
-  "_id": "6f1a2b3c4d5e6f7a8b9c0d1e",
-  "name": "AI Error Triage Summary for Gmail",
-  "description": "Scans every flow the integrator.io token can read for errors from the lookback window and groups them by fingerprint. An AI agent only analyzes each group and recommends how to fix it. PII and privacy guardrails check the text, and one Gmail digest lists every problem with its integration, flow and step. Advisory only: it never retries, resolves or edits errors.",
+  "_id": "7a1b2c3d4e5f6a7b8c9d0e1e",
+  "name": "AI Error Triage Summary for Outlook",
+  "description": "Scans every flow the integrator.io token can read for errors from the lookback window and groups them by fingerprint. An AI agent only analyzes each group and recommends how to fix it. PII and privacy guardrails check the text, and one Outlook digest lists every problem with its integration, flow and step. Advisory only: it never retries, resolves or edits errors.",
   "install": [],
   "_registeredLookupCacheIds": [],
   "_registeredTopicIds": [],
@@ -34,16 +34,16 @@
       }
     },
     {
-      "name": "Gmail Connection",
+      "name": "Outlook Connection",
       "completed": true,
       "type": "connection",
       "sourceConnection": {
         "type": "http",
-        "name": "Gmail Connection",
+        "name": "Outlook Connection",
         "http": {
           "formType": "assistant",
-          "_httpConnectorId": "6f1a2b3c4d5e6f7a8b9c0d30",
-          "_httpConnectorVersionId": "6f1a2b3c4d5e6f7a8b9c0d31"
+          "_httpConnectorId": "7a1b2c3d4e5f6a7b8c9d0e30",
+          "_httpConnectorVersionId": "7a1b2c3d4e5f6a7b8c9d0e31"
         }
       }
     },
@@ -61,7 +61,7 @@
     "lookbackvalue": 24,
     "lookbackinterval": "3600000",
     "maxGroups": 20,
-    "recipient": "YOUR-EMAIL@gmail.com"
+    "recipient": "YOUR-EMAIL@outlook.com"
   },
   "settingsForm": {
     "form": {
