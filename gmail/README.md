@@ -8,7 +8,7 @@ It is advisory only. It never retries, resolves or edits errors.
 
 ![The three flows of the integration in integrator.io](assets/integration-flows-overview.webp)
 
-AI agents working in this repo: start with [AGENTS.md](AGENTS.md).
+AI agents working in this repo: start with [AGENTS.md](../AGENTS.md).
 
 ## How it works
 
@@ -64,7 +64,7 @@ An example digest for one expired access token:
 ## Install
 
 1. Get the zip. A ready-built one is in this repo at
-   `dist/ai-error-triage-summary-for-gmail.zip`. To build it yourself,
+   `gmail/dist/ai-error-triage-summary-for-gmail.zip`. To build it yourself,
    see [Build the zip](#build-the-zip).
 2. In integrator.io, click **Upload** and select the zip.
 3. Follow the install steps. There are three connections to set up:
@@ -155,20 +155,21 @@ do not guarantee it.
 
 ## Build the zip
 
-Run the description check first. It must print `All descriptions OK.`
+Run the description check first, from the repo root. It must print
+`All descriptions OK.`
 
 ```bash
-node tools/check-descriptions.js
+node tools/check-descriptions.js gmail
 ```
 
-Then build the zip from the repo root (macOS and Linux). It replaces
-the zip in `dist/`:
+Then build the zip from inside `gmail/` (macOS and Linux). It replaces
+the zip in `gmail/dist/`:
 
 ```bash
+cd gmail
 mkdir -p dist && rm -f dist/ai-error-triage-summary-for-gmail.zip
 zip -r -X dist/ai-error-triage-summary-for-gmail.zip . \
-  -x "docs/*" "README.md" "AGENTS.md" "CLAUDE.md" ".claude/*" ".vscode/*" "tools/*" ".githooks/*" \
-     ".git/*" ".gitignore" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip" "PLAN.md" "dist/*" "assets/*"
+  -x "dist/*" "assets/*" "README.md" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip"
 ```
 
 Check the contents before uploading:
@@ -178,11 +179,11 @@ unzip -l dist/ai-error-triage-summary-for-gmail.zip
 ```
 
 `integration.json` and the resource folders must be at the top level,
-with no `docs/`, `tools/`, `dist/`, `assets/` or `.gitkeep` entries. Rebuild the
+with no `dist/`, `assets/`, `README.md` or `.gitkeep` entries. Rebuild the
 zip after any change to the resource files.
 
 Windows steps and the full checklist are in
-[docs/agent/03-package.md](docs/agent/03-package.md).
+[docs/agent/03-package.md](../docs/agent/03-package.md).
 
 ## Layout
 
