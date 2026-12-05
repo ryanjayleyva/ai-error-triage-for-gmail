@@ -1,0 +1,32 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d35",
+  "type": "http",
+  "name": "Celigo API Connection",
+  "description": "Connection to Celigo APIs through Celigo's pre-built connector and its Celigo-managed OAuth app. The three flows use it to read and write their hand-off files in Celigo file storage: the flow step inventory and the recent errors per step. Both files are deleted after the next flow reads them.",
+  "assistant": "integratorceligoapi",
+  "http": {
+    "formType": "assistant",
+    "_iClientId": "6f1a2b3c4d5e6f7a8b9c0d38",
+    "mediaType": "json",
+    "successMediaType": "json",
+    "errorMediaType": "json",
+    "baseURI": "https://api.integrator.io",
+    "concurrencyLevel": 25,
+    "targetConcurrencyLevel": 25,
+    "_httpConnectorId": "6f1a2b3c4d5e6f7a8b9c0d36",
+    "_httpConnectorVersionId": "6f1a2b3c4d5e6f7a8b9c0d37",
+    "isRest": false,
+    "useNewAuthFailSchema": true,
+    "auth": {
+      "type": "oauth",
+      "oauth": {
+        "tokenURI": "https://api.integrator.io/v1/oauth/accessToken",
+        "accessTokenPath": "access_token",
+        "grantType": "clientcredentials",
+        "clientCredentialsLocation": "body",
+        "useIClientFields": true
+      }
+    }
+  },
+  "autoRecoverRateLimitErrors": true
+}

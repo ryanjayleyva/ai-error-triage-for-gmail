@@ -1,0 +1,71 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d49",
+  "name": "Error triage PII guardrail",
+  "description": "Flag-only PII check on each problem group's error code and AI-written cause, fix and evidence, the text that will appear in the digest. Integration, flow and step names are added after the check. A flagged or unfinished check withholds the group, which the email lists by location instead.",
+  "apiIdentifier": "i4e5f6a7b8",
+  "oneToMany": false,
+  "mappings": [
+    {
+      "extract": "{\"digest_section\": {{{jsonSerialize record.digestSection}}} }",
+      "generate": "record",
+      "dataType": "object",
+      "status": "Active",
+      "sourceDataType": "string"
+    }
+  ],
+  "inputContext": "record",
+  "guardrail": {
+    "type": "pii",
+    "confidenceThreshold": 0.5,
+    "pii": {
+      "entities": [
+        "credit_card_number",
+        "card_security_code_cvv_cvc",
+        "cryptocurrency_wallet_address",
+        "email_address",
+        "iban_code",
+        "bic_swift_bank_identifier_code",
+        "ip_address",
+        "phone_number",
+        "url",
+        "persons_name",
+        "location",
+        "us_bank_account_number",
+        "us_social_security_number",
+        "us_itin",
+        "us_passport_number",
+        "us_drivers_license",
+        "national_registration_number",
+        "medical_license_number",
+        "uk_national_insurance_number",
+        "uk_nhs_number",
+        "spanish_nif",
+        "spanish_nie",
+        "italian_fiscal_code",
+        "italian_drivers_license",
+        "italian_vat_code",
+        "italian_passport",
+        "italian_identity_card",
+        "polish_pesel",
+        "finnish_personal_identity_code",
+        "singapore_nric_fin",
+        "australian_tfn",
+        "indian_pan",
+        "indian_passport",
+        "indian_vehicle_registration",
+        "australian_abn",
+        "singapore_uen",
+        "australian_acn",
+        "australian_medicare",
+        "indian_aadhaar",
+        "indian_voter_id",
+        "korean_resident_registration_number"
+      ],
+      "mask": false
+    },
+    "moderation": {
+      "categories": []
+    }
+  },
+  "adaptorType": "GuardrailImport"
+}

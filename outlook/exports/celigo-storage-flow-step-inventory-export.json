@@ -1,0 +1,68 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d43",
+  "name": "Read flow step inventory from file storage",
+  "description": "Reads flowStepInventory.json from Celigo file storage and deletes it after reading, so a failed run never leaves stale steps behind. A preSavePage script turns it into one record per flow step and adds the lookback cutoff from the integration settings.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d35",
+  "apiIdentifier": "e4d5e6f7a8",
+  "asynchronous": true,
+  "assistant": "integratorceligoapi",
+  "http": {
+    "type": "file",
+    "relativeURI": "AI Error Triage Summary for Gmail",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "assistant",
+    "response": {
+      "resourcePath": "items"
+    }
+  },
+  "file": {
+    "output": "records",
+    "skipDelete": false,
+    "type": "json",
+    "directory": {
+      "pathMode": "relativePath"
+    },
+    "json": {
+      "resourcePath": "*"
+    },
+    "filter": {
+      "type": "expression",
+      "expression": {
+        "version": "1",
+        "rules": [
+          "startswith",
+          [
+            "string",
+            [
+              "extract",
+              "filename"
+            ]
+          ],
+          "flowStepInventory"
+        ]
+      },
+      "rules": [
+        "startswith",
+        [
+          "string",
+          [
+            "extract",
+            "filename"
+          ]
+        ],
+        "flowStepInventory"
+      ],
+      "version": "1"
+    }
+  },
+  "adaptorType": "HTTPExport",
+  "pageSize": 1000,
+  "hooks": {
+    "preSavePage": {
+      "function": "preSavePage",
+      "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d4c"
+    }
+  }
+}

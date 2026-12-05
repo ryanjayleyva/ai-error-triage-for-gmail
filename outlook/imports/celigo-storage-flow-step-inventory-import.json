@@ -1,0 +1,67 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d47",
+  "name": "Save flow step inventory to file storage",
+  "description": "Saves the flow step inventory as flowStepInventory.json in the Celigo file storage folder for this integration. Each record is one integration with the export and import steps of its enabled flows that have open errors. Integrations with no such steps are skipped.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d35",
+  "apiIdentifier": "i2c3d4e5f6",
+  "oneToMany": false,
+  "assistant": "integratorceligoapi",
+  "inputContext": "record",
+  "file": {
+    "fileName": "flowStepInventory.json",
+    "skipAggregation": false,
+    "type": "json",
+    "directory": {
+      "pathMode": "relativePath"
+    },
+    "aggregation": {
+      "type": "all"
+    }
+  },
+  "http": {
+    "type": "file",
+    "relativeURI": [
+      "AI Error Triage Summary for Gmail"
+    ],
+    "method": [
+      "POST"
+    ],
+    "body": [],
+    "sendPostMappedData": true,
+    "isRest": false,
+    "formType": "assistant",
+    "response": {
+      "resourcePath": [
+        "items"
+      ]
+    }
+  },
+  "adaptorType": "HTTPImport",
+  "filter": {
+    "type": "expression",
+    "expression": {
+      "version": "1",
+      "rules": [
+        "notempty",
+        [
+          "string",
+          [
+            "extract",
+            "steps.0.stepId"
+          ]
+        ]
+      ]
+    },
+    "rules": [
+      "notempty",
+      [
+        "string",
+        [
+          "extract",
+          "steps.0.stepId"
+        ]
+      ]
+    ],
+    "version": "1"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d50",
+  "name": "Build flow step inventory for error triage",
+  "description": "Lists every integration the token can read, skips sandbox integrations and flows with no open errors, and records each export and import step of the enabled flows that have open errors. It saves the list to Celigo file storage, then starts the flow that collects recent errors. Schedule this flow to run the triage.",
+  "pageGenerators": [
+    {
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d40"
+    }
+  ],
+  "pageProcessors": [
+    {
+      "type": "export",
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d41",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "data",
+            "generate": "flowErrorSummary"
+          }
+        ],
+        "lists": []
+      }
+    },
+    {
+      "type": "export",
+      "_exportId": "6f1a2b3c4d5e6f7a8b9c0d42",
+      "responseMapping": {
+        "fields": [
+          {
+            "extract": "data",
+            "generate": "flows"
+          }
+        ],
+        "lists": []
+      },
+      "hooks": {
+        "postResponseMap": {
+          "function": "buildSteps",
+          "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d4b"
+        }
+      }
+    },
+    {
+      "type": "import",
+      "_importId": "6f1a2b3c4d5e6f7a8b9c0d47",
+      "responseMapping": {
+        "fields": [],
+        "lists": []
+      }
+    }
+  ],
+  "_runNextFlowIds": [
+    "6f1a2b3c4d5e6f7a8b9c0d51"
+  ],
+  "free": false,
+  "autoResolveMatchingTraceKeys": true
+}

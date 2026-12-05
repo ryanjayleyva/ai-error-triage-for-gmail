@@ -1,0 +1,7 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d4c",
+  "name": "Flow step errors prep",
+  "description": "Flow 2 script with two functions. preSavePage turns the saved inventory into one record per flow step and adds the lookback cutoff that the errors lookup sends as occurredAt_gte. trimErrors keeps only the error fields grouping needs and caps each message, so the errors file stays small.",
+  "sandbox": false,
+  "postResponseHookToProcessOnChildRecord": false
+}

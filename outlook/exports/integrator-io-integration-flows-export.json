@@ -1,0 +1,28 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d42",
+  "name": "integrator.io integration flows",
+  "description": "Lookup that reads one integration's flows with only the fields needed to find their steps: name, disabled, page generators, page processors and routers. An input filter skips integrations whose error summary shows no open errors.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d21",
+  "apiIdentifier": "e3c4d5e6f7",
+  "isLookup": true,
+  "oneToMany": false,
+  "asynchronous": true,
+  "inputFilter": {
+    "type": "script",
+    "script": {
+      "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d4b",
+      "function": "hasOpenErrors"
+    }
+  },
+  "http": {
+    "relativeURI": "/v1/integrations/{{record.integrationId}}/flows?include=_id,name,disabled,pageGenerators,pageProcessors,routers",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "http",
+    "requestMediaType": "json",
+    "successMediaType": "json",
+    "errorMediaType": "json"
+  },
+  "adaptorType": "HTTPExport"
+}
