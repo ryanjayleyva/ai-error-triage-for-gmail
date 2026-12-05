@@ -1,5 +1,5 @@
 /**
- * Flow 3 - Build and send the Gmail digest.
+ * Flow 3 - Build and send the Outlook digest.
  *
  * Two functions, both postResponseMap hooks on steps of the triage flow:
  *   prepareDigestSection  on the AI agent step
@@ -12,10 +12,10 @@
  * own configuration, so it is kept apart and added after the checks; that way
  * a name such as "Jane - Orders" is not mistaken for personal data.
  * buildDigest puts every group that passed both checks into one email, lists
- * the location of the ones that did not, and base64url-encodes the message
- * into the "raw" field the Gmail Send endpoint expects.
+ * the location of the ones that did not, and builds the JSON request body
+ * the Microsoft Graph sendMail endpoint expects, in the "payload" field.
  *
- * The email is built here, before the Gmail step, on purpose. The Gmail
+ * The email is built here, before the Outlook step, on purpose. The Outlook
  * import's body template is filled from the record as it arrives at that
  * step, so a value added later by an import hook (postMap) never reaches the
  * request. A postResponseMap change does reach every later step.
@@ -54,7 +54,7 @@ function prepareDigestSection(options) {
       'How to fix: ' + text(group.aiAction, 800),
       '',
       'Evidence: ' + text(group.aiEvidence, 1000)
-    ].join('\r\n')
+    ].join('\n')
 
     // The guardrail flags are not pre-set here. Each guardrail step's response
     // mapping writes piiFlagged / privacyFlagged as a new field; pre-setting
@@ -64,47 +64,6 @@ function prepareDigestSection(options) {
     delete group.privacyFlagged
     return group
   })
-}
-
-// UTF-8 encode, then base64url, without relying on Buffer or btoa.
-function base64url(input) {
-  const bytes = []
-  for (let i = 0; i < input.length; i++) {
-    let code = input.charCodeAt(i)
-    if (code >= 0xd800 && code <= 0xdbff && i + 1 < input.length) {
-      const low = input.charCodeAt(i + 1)
-      if (low >= 0xdc00 && low <= 0xdfff) {
-        code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00)
-        i++
-      }
-    }
-    if (code < 0x80) {
-      bytes.push(code)
-    } else if (code < 0x800) {
-      bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f))
-    } else if (code < 0x10000) {
-      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f))
-    } else {
-      bytes.push(
-        0xf0 | (code >> 18),
-        0x80 | ((code >> 12) & 0x3f),
-        0x80 | ((code >> 6) & 0x3f),
-        0x80 | (code & 0x3f)
-      )
-    }
-  }
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
-  let result = ''
-  for (let j = 0; j < bytes.length; j += 3) {
-    const b1 = bytes[j]
-    const b2 = j + 1 < bytes.length ? bytes[j + 1] : 0
-    const b3 = j + 2 < bytes.length ? bytes[j + 2] : 0
-    const n = (b1 << 16) | (b2 << 8) | b3
-    result += chars.charAt((n >> 18) & 63) + chars.charAt((n >> 12) & 63)
-    if (j + 1 < bytes.length) result += chars.charAt((n >> 6) & 63)
-    if (j + 2 < bytes.length) result += chars.charAt(n & 63)
-  }
-  return result
 }
 
 /**
@@ -177,7 +136,7 @@ function buildDigest(options) {
   // This hook runs on the privacy guardrail step, so take its verdict first.
   const groups = applyVerdicts(options, 'privacyFlagged', 'Privacy guardrail')
 
-  // Header values must stay on one line, or they would start a new header.
+  // The subject must stay on one line.
   const headerSafe = (value) => text(value).replace(/[\r\n]+/g, ' ')
 
   // The shipped placeholder must never be used as a real address: it could
@@ -258,22 +217,21 @@ function buildDigest(options) {
     subjectPrefix + part + ': ' + text(first.errorsInWindow) + (truncated ? '+' : '') +
     ' errors in ' + text(first.groupsTotal) + ' groups (' + window + ')'
 
-  const message = [
-    'To: ' + headerSafe(to),
-    'Subject: ' + headerSafe(subject),
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset="UTF-8"',
-    'Content-Transfer-Encoding: 8bit',
-    '',
-    lines.join('\r\n')
-  ].join('\r\n')
+  // Graph's sendMail request body, serialized here so the import can send it
+  // as is. The digest is plain text, so no HTML escaping is needed.
+  const payload = JSON.stringify({
+    message: {
+      subject: headerSafe(subject),
+      body: { contentType: 'Text', content: lines.join('\n') },
+      toRecipients: [{ emailAddress: { address: headerSafe(to) } }]
+    },
+    saveToSentItems: true
+  })
 
-  const raw = base64url(message)
-
-  // The Gmail import sends all groups in one batched request and its body
-  // reads only the first record's raw field, so only that record carries it.
+  // The Outlook import sends all groups in one batched request and its body
+  // reads only the first record's payload field, so only that record carries it.
   return groups.map((group, index) => {
-    if (index === 0) group.raw = raw
+    if (index === 0) group.payload = payload
     return group
   })
 }

@@ -2,15 +2,15 @@
   "_id": "7a1b2c3d4e5f6a7b8c9d0e22",
   "type": "http",
   "name": "Outlook Connection",
-  "description": "OAuth connection to the Gmail API through Celigo's pre-built Google Mail (Gmail) connector and its Celigo-managed OAuth app, so no Google Cloud client ID or secret is needed. It requests only the gmail.send scope: it can send mail as the authorizing account but cannot read, list or delete mail. The digest import uses it to send one triage summary email per run.",
-  "assistant": "googlemail",
+  "description": "OAuth connection to Microsoft Graph through Celigo's pre-built Microsoft Outlook Mail connector and its Celigo-managed OAuth app, so no Azure app registration, client ID or secret is needed. Its only mail permission is Mail.Send: it can send mail as the authorizing account but cannot read, list or delete mail. The digest import uses it to send one triage summary email per run.",
+  "assistant": "microsoftoutlookmail",
   "http": {
     "formType": "assistant",
     "_httpConnectorId": "7a1b2c3d4e5f6a7b8c9d0e30",
     "_httpConnectorVersionId": "7a1b2c3d4e5f6a7b8c9d0e31",
     "_iClientId": "7a1b2c3d4e5f6a7b8c9d0e32",
     "mediaType": "json",
-    "baseURI": "https://www.googleapis.com/gmail/",
+    "baseURI": "https://graph.microsoft.com/v1.0",
     "concurrencyLevel": 1,
     "targetConcurrencyLevel": 1,
     "isRest": false,
@@ -19,11 +19,15 @@
       "type": "oauth",
       "token": {
         "refreshMethod": "POST",
-        "refreshMediaType": "urlencoded"
+        "refreshMediaType": "urlencoded",
+        "refreshTokenLocation": "body"
       },
       "oauth": {
+        "scopeDelimiter": " ",
         "scope": [
-          "https://www.googleapis.com/auth/gmail.send"
+          "openid",
+          "offline_access",
+          "Mail.Send"
         ]
       }
     }
