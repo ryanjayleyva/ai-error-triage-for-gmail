@@ -1,12 +1,35 @@
-# Celigo CLI Starter Template (AI Instructions)
+# Celigo AI Error Triage (AI Instructions)
 
-Starting structure for building a Celigo integration, zipping it, and
-uploading it to integrator.io.
+One repo, two self-contained Celigo integrations that triage flow errors with
+an AI agent and email a digest. They differ only in the mail provider:
 
-Do not rename, remove, or reorganize the top-level folders.
+- `gmail/` sends the digest through Gmail.
+- `outlook/` sends the digest through Microsoft Outlook.
+
+Each project folder holds its own package (`integration.json` and the
+resource folders), `dist/`, `assets/` and `README.md`. The agent tooling
+(`AGENTS.md`, `CLAUDE.md`, `docs/agent/`, `tools/`, `.githooks/`) exists once
+at the repo root and is shared by both projects.
 
 ## 1. Rules (always apply)
 
+- **Know the project first.** Before any work, you must know whether the task
+  is for `gmail` or `outlook`. If the user has not said, ask. Do not guess.
+- **Stay inside that project.** Never read for edit, change, zip or run
+  `celigo` commands against the other project's folder.
+- **Run `celigo` commands and zip builds from inside the project folder**
+  (`cd gmail` or `cd outlook`), never from the repo root. The only exception
+  is `node tools/check-descriptions.js <project>`, which runs from the repo
+  root and always takes the project name.
+- Do not move or rename `gmail/` or `outlook/`. Inside each project folder,
+  do not rename, remove, or reorganize the top-level folders.
+- **Parity.** These are identical in both projects: the exports, the Celigo
+  Storage imports, the AI triage agent import, both guardrails, the
+  fingerprint grouping and the two collector scripts. If you change one of
+  them in one project, apply the same change to the other, or tell the user
+  clearly that you did not. Only provider-specific files (the mail
+  connection, the send import, the digest builder script, the flow's send
+  step, `integration.json` text, `README.md`, `assets/`) may differ.
 - You may run read-only git commands (`git status`, `git log`, `git diff`).
   Do not run `git commit`. If a commit is needed, suggest a message and let
   the user run it.
