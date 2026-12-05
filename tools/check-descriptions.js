@@ -1,6 +1,6 @@
 // Checks that every "description" in the integration package is short enough.
 // Over 500 characters breaks the ZIP upload. This project allows up to 499
-// (see PLAN.md, "Additional important rules for this project only").
+// (see docs/agent/04-file-naming-convention.md).
 // Run from the repo root:
 //   node tools/check-descriptions.js            checks every project (gmail, outlook)
 //   node tools/check-descriptions.js gmail      checks one project
