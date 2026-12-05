@@ -1,0 +1,21 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d41",
+  "name": "integrator.io integration error summary",
+  "description": "Lookup that reads one integration's open error count per flow. Flows with no open errors are skipped before any step is read, so the scan only drills into flows that need attention.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d21",
+  "apiIdentifier": "e2b3c4d5e6",
+  "isLookup": true,
+  "oneToMany": false,
+  "asynchronous": true,
+  "http": {
+    "relativeURI": "/v1/integrations/{{record.integrationId}}/errors",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "http",
+    "requestMediaType": "json",
+    "successMediaType": "json",
+    "errorMediaType": "json"
+  },
+  "adaptorType": "HTTPExport"
+}

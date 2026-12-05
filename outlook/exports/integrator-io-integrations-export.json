@@ -1,0 +1,28 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d40",
+  "name": "integrator.io integrations",
+  "description": "Lists every integration the integrator.io token can read. A preSavePage script drops sandbox integrations and keeps only each integration's id and name. This is where the account-wide scan starts, so the token's access decides which integrations are covered.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d21",
+  "apiIdentifier": "e1a2b3c4d5",
+  "asynchronous": true,
+  "hooks": {
+    "preSavePage": {
+      "function": "preSavePage",
+      "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d4b"
+    }
+  },
+  "http": {
+    "relativeURI": "/v1/integrations",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "http",
+    "requestMediaType": "json",
+    "successMediaType": "json",
+    "errorMediaType": "json",
+    "paging": {
+      "method": "linkheader"
+    }
+  },
+  "adaptorType": "HTTPExport"
+}

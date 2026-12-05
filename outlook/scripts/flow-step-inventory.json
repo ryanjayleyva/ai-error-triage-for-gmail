@@ -1,0 +1,7 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d4b",
+  "name": "Flow step inventory",
+  "description": "Flow 1 script with three functions. preSavePage drops sandbox integrations, hasOpenErrors skips integrations with no open errors before their flows are read, and buildSteps lists every export and import step of each enabled flow that has open errors, including router branches.",
+  "sandbox": false,
+  "postResponseHookToProcessOnChildRecord": false
+}

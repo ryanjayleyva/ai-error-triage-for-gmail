@@ -1,0 +1,68 @@
+{
+  "_id": "6f1a2b3c4d5e6f7a8b9c0d46",
+  "name": "Read recent errors per step from file storage",
+  "description": "Reads errorsByStep.json from Celigo file storage and deletes it after reading. The fingerprint grouping script turns every step's recent errors into problem groups ranked by error count, capped by the Max groups setting, so the AI agent runs once per group.",
+  "_connectionId": "6f1a2b3c4d5e6f7a8b9c0d35",
+  "apiIdentifier": "e7a8b9c0d1",
+  "asynchronous": true,
+  "assistant": "integratorceligoapi",
+  "http": {
+    "type": "file",
+    "relativeURI": "AI Error Triage Summary for Gmail",
+    "method": "GET",
+    "isRest": false,
+    "sendAuthForFileDownloads": false,
+    "formType": "assistant",
+    "response": {
+      "resourcePath": "items"
+    }
+  },
+  "file": {
+    "output": "records",
+    "skipDelete": false,
+    "type": "json",
+    "directory": {
+      "pathMode": "relativePath"
+    },
+    "json": {
+      "resourcePath": "*"
+    },
+    "filter": {
+      "type": "expression",
+      "expression": {
+        "version": "1",
+        "rules": [
+          "startswith",
+          [
+            "string",
+            [
+              "extract",
+              "filename"
+            ]
+          ],
+          "errorsByStep"
+        ]
+      },
+      "rules": [
+        "startswith",
+        [
+          "string",
+          [
+            "extract",
+            "filename"
+          ]
+        ],
+        "errorsByStep"
+      ],
+      "version": "1"
+    }
+  },
+  "adaptorType": "HTTPExport",
+  "pageSize": 1000,
+  "hooks": {
+    "preSavePage": {
+      "function": "preSavePage",
+      "_scriptId": "6f1a2b3c4d5e6f7a8b9c0d25"
+    }
+  }
+}
