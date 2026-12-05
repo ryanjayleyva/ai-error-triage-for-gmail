@@ -1,12 +1,12 @@
-# AI Error Triage Summary for Gmail
+# AI Error Triage Summary for Outlook
 
 A Celigo integrator.io integration that finds recent flow errors across
 your account, has an AI agent explain each problem and recommend a fix,
-and sends one digest email through Gmail.
+and sends one digest email through Microsoft Outlook.
 
 It is advisory only. It never retries, resolves or edits errors.
 
-![The three flows of the integration in integrator.io](assets/integration-flows-overview.webp)
+![The Build flow step inventory for error triage flow after a successful run in integrator.io](assets/build-flow-step-inventory-flow.webp)
 
 AI agents working in this repo: start with [AGENTS.md](../AGENTS.md).
 
@@ -24,7 +24,7 @@ to each other through Celigo file storage.
    Reads each step's open errors from the lookback window. The time
    filter runs in integrator.io, so older errors are never downloaded.
    Each error is trimmed to the fields the grouping needs.
-3. **Triage errors and send Gmail digest**
+3. **Triage errors and send Outlook digest**
    Groups errors that fail the same way (same step, same error code,
    same message with ids and values masked). The largest groups go to
    the AI agent, which returns one verdict per group. Two guardrails
@@ -52,19 +52,20 @@ the newest 1000 errors of a step.
 
 An example digest for one expired access token:
 
-![Example error triage digest email in Gmail](assets/gmail-digest-example.webp)
+![Example error triage digest email in Outlook](assets/outlook-digest-example.webp)
 
 ## Requirements
 
 - An integrator.io account
-- A Gmail or Google Workspace account to send the digest from
+- A Microsoft Outlook mailbox (Outlook.com or Microsoft 365) to send the
+  digest from
 - An integrator.io API token with read access to every integration the
   digest should cover
 
 ## Install
 
 1. Get the zip. A ready-built one is in this repo at
-   `gmail/dist/ai-error-triage-summary-for-gmail.zip`. To build it yourself,
+   `outlook/dist/ai-error-triage-summary-for-outlook.zip`. To build it yourself,
    see [Build the zip](#build-the-zip).
 2. In integrator.io, click **Upload** and select the zip.
 3. Follow the install steps. There are three connections to set up:
@@ -73,12 +74,12 @@ An example digest for one expired access token:
 | --- | --- |
 | Celigo API Connection | Authorize it. It uses Celigo's own OAuth app, so there is no client ID or secret to enter. It is used for file storage. |
 | Celigo integrator.io | Paste an integrator.io API token. Give it read access to every integration you want scanned. The token decides what the digest covers. |
-| Gmail Connection | Authorize it with the Gmail account the digest is sent from. Select only the `gmail.send` scope. |
+| Outlook Connection | Authorize it with the Microsoft account the digest is sent from. Select only the `openid`, `offline_access` and `Mail.Send` scopes. |
 
 The connection files in this repo use placeholder ids. If a connection
 asks for a client ID or secret after uploading, open it and select the
-matching pre-built connector again (Celigo APIs, or Google Mail
-(Gmail)).
+matching pre-built connector again (Celigo APIs, or Microsoft Outlook
+Mail).
 
 ## After uploading
 
@@ -87,12 +88,10 @@ Do these before the first run.
 1. **Set the recipient.** It is not filled in for you. Open the
    integration's own **Settings** tab (not a flow's settings) and, under
    **Custom**, set **Digest recipient** to the address that should
-   receive the digest. It ships as `YOUR-EMAIL@gmail.com`, and the flow
+   receive the digest. It ships as `YOUR-EMAIL@outlook.com`, and the flow
    refuses to send until you change it. You do not need to edit any
-   script; `scripts/gmail-error-triage-digest-builder.js` reads the
+   script; `scripts/outlook-error-triage-digest-builder.js` reads the
    address from this setting.
-
-   ![Integration settings with the Digest recipient field](assets/integration-settings-digest-recipient.webp)
 
 2. **Check the lookback.** The default is the last 24 hours. For a first
    test, raise it (for example to 30 days) so there are errors to find.
@@ -111,7 +110,7 @@ Do these before the first run.
 | Lookback value | 24 | How many intervals back to look for errors |
 | Lookback interval | Hours | Minutes, Hours or Days |
 | Max groups | 20 | Largest problem groups to triage and email per run, from 1 to 25 |
-| Digest recipient | `YOUR-EMAIL@gmail.com` | Address that receives the digest |
+| Digest recipient | `YOUR-EMAIL@outlook.com` | Address that receives the digest |
 
 ## Privacy
 
@@ -148,8 +147,8 @@ do not guarantee it.
 | --- | --- |
 | No email | The lookback may have no errors in it. Raise it, then run flow 1 again. Also check that the integrator.io token can read the integrations you expect. |
 | Flow 2 fails with a lookback error | Set Lookback value and Lookback interval in the integration settings. |
-| Privacy guardrail step fails with `missing_recipient` | Set Digest recipient in the integration settings to a real address. The `YOUR-EMAIL@gmail.com` placeholder is refused. |
-| Gmail step fails with "Recipient address required" | The email reached Gmail empty. Make sure you are on the current zip, where the email is built on the privacy guardrail step, then run flow 1 again. |
+| Privacy guardrail step fails with `missing_recipient` | Set Digest recipient in the integration settings to a real address. The `YOUR-EMAIL@outlook.com` placeholder is refused. |
+| Outlook step fails with a recipient or empty request error | The send request reached Microsoft Graph without a valid recipient or body. Make sure you are on the current zip, where the request is built on the privacy guardrail step, and that Digest recipient is set, then run flow 1 again. |
 | Groups are listed as withheld | A guardrail flagged them or did not finish. Review those errors in integrator.io. |
 | Cause or How to fix lines are empty | The AI agent step failed or returned nothing. Check the triage flow's run errors. |
 
@@ -159,23 +158,23 @@ Run the description check first, from the repo root. It must print
 `All descriptions OK.`
 
 ```bash
-node tools/check-descriptions.js gmail
+node tools/check-descriptions.js outlook
 ```
 
-Then build the zip from inside `gmail/` (macOS and Linux). It replaces
-the zip in `gmail/dist/`:
+Then build the zip from inside `outlook/` (macOS and Linux). It replaces
+the zip in `outlook/dist/`:
 
 ```bash
-cd gmail
-mkdir -p dist && rm -f dist/ai-error-triage-summary-for-gmail.zip
-zip -r -X dist/ai-error-triage-summary-for-gmail.zip . \
+cd outlook
+mkdir -p dist && rm -f dist/ai-error-triage-summary-for-outlook.zip
+zip -r -X dist/ai-error-triage-summary-for-outlook.zip . \
   -x "dist/*" "assets/*" "README.md" ".DS_Store" "*/.DS_Store" "*/.gitkeep" "*.zip"
 ```
 
 Check the contents before uploading:
 
 ```bash
-unzip -l dist/ai-error-triage-summary-for-gmail.zip
+unzip -l dist/ai-error-triage-summary-for-outlook.zip
 ```
 
 `integration.json` and the resource folders must be at the top level,
@@ -189,9 +188,9 @@ Windows steps and the full checklist are in
 
 ```text
 integration.json   integration name, settings and install steps
-connections/       Celigo API, integrator.io and Gmail connections
+connections/       Celigo API, integrator.io and Outlook connections
 exports/           integrator.io API reads and file storage reads
-imports/           file storage writes, AI agent, guardrails, Gmail send
+imports/           file storage writes, AI agent, guardrails, Outlook send
 flows/             the three flows
 scripts/           hook scripts (.js) and their metadata (.json)
 dist/              the built zip, ready to upload (not part of the package)
